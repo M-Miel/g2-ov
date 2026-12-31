@@ -1,7 +1,7 @@
 // Response shapes copied from real NS and Transitous answers; times and tracks adapted.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createSources } from '../lib/sources.mjs';
+import { createSources, createShared } from '../lib/sources.mjs';
 import { readFileSync } from 'node:fs';
 import { width } from '../lib/fit.mjs';
 import { words } from '../lib/ov.mjs';
@@ -9,8 +9,8 @@ import { createServer } from '../lib/server.mjs';
 const now = new Date('2026-12-30T06:50:00Z');
 const stations = { payload: [['EHV', 'Eindhoven Centraal', 'Eindhoven C.'], ['TB', 'Tilburg', 'Tilburg'], ['OT', 'Oisterwijk', 'Oisterwijk'], ['EHS', 'Eindhoven Strijp-S', 'Strijp-S']].map(([code, lang, middel]) => ({ code, land: 'NL', lat: 51.44, lng: 5.48, namen: { lang, middel, kort: middel }, synoniemen: [] })) };
 const nsRow = (number, cat, dir, p, a, pt, at, cancelled = false) => ({ direction: dir, origin: dir, plannedDateTime: `2026-12-30T${p}:00+0100`, actualDateTime: `2026-12-30T${a}:00+0100`, plannedTrack: pt, actualTrack: at, product: { number, categoryCode: cat }, trainCategory: cat, cancelled });
-let deps; let nsDown; let busTrip;
-const reset = () => { nsDown = false; busTrip = false; deps = { EHV: [nsRow('3524', 'IC', 'Den Haag Centraal', '08:13', '08:15', '5', '6'), nsRow('800', 'IC', 'Utrecht Centraal', '08:02', '08:02', '3', '3')], TB: [nsRow('6425', 'SPR', 'Weert', '08:39', '08:39', '1', '1')] }; };
+let deps; let nsDown; let busTrip; let planned; let live; // planned, live: notices in the plan, and at the stop now
+const reset = () => { nsDown = false; planned = null; live = null; busTrip = false; deps = { EHV: [nsRow('3524', 'IC', 'Den Haag Centraal', '08:13', '08:15', '5', '6'), nsRow('800', 'IC', 'Utrecht Centraal', '08:02', '08:02', '3', '3')], TB: [nsRow('6425', 'SPR', 'Weert', '08:39', '08:39', '1', '1')] }; };
 const arrs = { TB: [nsRow('3524', 'IC', 'Eindhoven', '08:35', '08:37', '2', '2')], OT: [nsRow('6425', 'SPR', 'Tilburg Universiteit', '08:45', '08:45', '1', '1')] };
 const pl = (name, track) => ({ name, lat: 1, lon: 1, scheduledTrack: track, track });
 const leg = (mode, from, to, s, e, x = {}) => ({ mode, from, to, startTime: `2026-12-30T${s}:00Z`, endTime: `2026-12-30T${e}:00Z`, scheduledStartTime: `2026-12-30T${s}:00Z`, scheduledEndTime: `2026-12-30T${e}:00Z`, duration: (new Date(`2026-12-30T${e}:00Z`) - new Date(`2026-12-30T${s}:00Z`)) / 1000, realTime: false, ...x });
@@ -40,9 +40,14 @@ const fetchMock = async (url, { headers }) => {
   if (u.pathname.endsWith('geocode')) return ok(u.searchParams.get('text') === 'Nergens' ? [] : [{ type: 'STOP', id: 'nl-x', name: u.searchParams.get('text'), country: 'NL', lat: 51.44, lon: 5.48, modes: /centraal|station/i.test(u.searchParams.get('text')) ? ['REGIONAL_RAIL', 'BUS'] : ['BUS'] }]);
   if (u.pathname.endsWith('plan')) {
     const access = u.searchParams.get('preTransitModes');
+    if (planned) return ok({ itineraries: [{ ...itin, legs: itin.legs.map((l, i) => (i === 1 ? { ...l, tripId: 't1', from: { ...l.from, alerts: planned } } : l)) }], direct: [] });
     if (access === 'BIKE') return ok({ itineraries: [{ ...itin, startTime: '2026-12-30T07:08:00Z', legs: [leg('BIKE', pl('START'), pl('Eindhoven Centraal', '5'), '07:08', '07:13'), ...itin.legs.slice(1)] }], direct: [] });
     if (!access && busTrip) return ok({ itineraries: [{ ...itin, legs: [leg('BUS', pl('START'), pl('Eindhoven, Centraal Station', 'L'), '06:58', '07:06', { routeShortName: '4', tripId: 'b' }), leg('WALK', pl('Eindhoven, Centraal Station'), pl('Eindhoven Centraal', '5'), '07:06', '07:09'), ...itin.legs.slice(1)] }], direct: [] });
     return ok({ itineraries: [itin], direct: [] });
+  }
+  if (live && u.searchParams.get('mode') === 'REGIONAL_RAIL') {
+    const x = bus('IC35', 'Den Haag Centraal', '07:13', '5', true);
+    return ok({ stopTimes: [{ ...x, mode: 'REGIONAL_RAIL', tripId: 't1', place: { ...x.place, alerts: live } }] });
   }
   if (u.searchParams.get('mode') === 'RAIL') return ok({ stopTimes: [{ ...bus('IC35', 'Den Haag Centraal', '08:13', '5', false), mode: 'REGIONAL_RAIL' }] });
   return ok({ stopTimes: [{ ...bus('324', 'Geldrop', '07:01', '', true), place: { ...bus('324', 'Geldrop', '07:01', '', true).place, name: 'Eindhoven, 18 Septemberplein', modes: ['BUS'] } }, bus('119', 'ASML Veldhoven', '07:00', 'E', false), bus('403', 'Veldhoven De Dom/Berg', '07:03', 'C', true, '07:05')] });
@@ -173,6 +178,45 @@ test('storage failure gives a proper error that the phone page can read', async 
 test('an unexpected error is told in the language of the question', async () => {
   const s = setup(); await s.ask('hallo'); const get = s.data.get.bind(s.data); s.data.get = (k) => { if (k.startsWith('loc/')) throw new Error('x'); return get(k); };
   assert.match(await s.ask('I want to go to Breda'), /went wrong/);
+});
+const work = { headerText: 'Eindhoven - Tilburg.', descriptionText: 'Door werkzaamheden: tussen Eindhoven Centraal en Tilburg rijden er minder treinen en is je reis langer.', effect: 'UNKNOWN_EFFECT', impactPeriod: [{ start: '2026-12-29T00:00:00Z', end: '2026-12-31T00:00:00Z' }] };
+const strike = { headerText: 'Staking schoonmakers', descriptionText: 'Neem je afval mee.', effect: 'UNKNOWN_EFFECT' };
+test('notices: only relevant ones, in the voice answer and both widget views', async () => {
+  const s = setup(); await s.ask('hallo'); planned = [strike, work];
+  const a = await s.ask('Ik wil naar Oisterwijk');
+  assert.match(a, /Let op: Tussen Eindhoven Centraal en Tilburg rijden er minder treinen/);
+  assert.doesNotMatch(a, /afval|schoonmakers/);
+  assert.doesNotMatch(JSON.stringify([...s.data]), /schoonmakers/, 'and not saved either');
+  const w = await s.widget();
+  assert.equal(w.notice, 'Let op IC: rijdt minder vaak');
+  assert.match(w.foot, /^Tussen Eindhoven/);
+  assert.equal(w.titleLong, 'Ga weg om 08:01, aankomst 08:45');
+  const layout = JSON.parse(readFileSync(new URL('../even-app/public/widget/layout.json', import.meta.url)));
+  for (const v of [layout.card, layout.expanded]) for (const c of v.textObject) {
+    const lines = w[c.containerName].split('\n');
+    assert.ok(lines.length * 28 <= c.height, `${c.containerName}: too many lines`);
+    for (const l of lines) assert.ok(width(l) <= c.width, `${c.containerName}: ${l}`);
+  }
+});
+test('notices: refreshed for a saved trip, and gone once that ride is over', async () => {
+  const s = setup(); await s.ask('hallo'); planned = [work]; await s.ask('Ik wil naar Oisterwijk');
+  live = []; assert.equal((await s.widget()).notice, ' ', 'withdrawn');
+  const s2 = setup(); await s2.ask('hallo'); planned = [strike]; await s2.ask('Ik wil naar Oisterwijk');
+  live = [work]; assert.equal((await s2.widget()).notice, 'Let op IC: rijdt minder vaak', 'new since you asked');
+  s2.at('2026-12-30T07:40:00Z'); assert.equal((await s2.widget()).notice, ' ');
+});
+test('every notice headline fits on the card, in both languages', () => {
+  for (const l of ['nl', 'en']) for (const k of Object.keys(words(l).notice)) for (const line of ['IC', `${words(l).service} 312`]) {
+    const s = `${words(l).heed} ${line}: ${words(l).notice[k]}${k === 'early' ? ' 20:00' : ''}`;
+    assert.ok(width(s) <= 330, `${s} ${width(s)}`);
+  }
+});
+test('shared answers save requests, but every key is still checked by NS', async () => {
+  let n = 0; const shared = createShared(); reset();
+  const make = (nsKey) => createSources({ nsKey, contact: 'test', shared, fetch: async (...a) => { n += 1; return fetchMock(...a); } });
+  await make(KEY).checkKey(); await make(KEY).geocode('Breda'); assert.equal(n, 2);
+  await make('other').geocode('Breda'); await make('other').station('Tilburg'); assert.equal(n, 2);
+  assert.equal(await make('wrong-key').checkKey(), false); assert.equal(n, 3);
 });
 test('odd words are places, not built-in object names', async () => { const s = setup(); assert.match(await s.ask('ik wil naar constructor'), /Aankomst constructor/); });
 test('the same question at the same moment is sent once', async () => {
