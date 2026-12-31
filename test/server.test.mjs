@@ -156,3 +156,26 @@ test('menu on the glasses: compare, choose, remember', async () => {
   assert.deepEqual((await (await s.call('/api/start', {})).json()).places.map((p) => p.label), ['Thuis', 'Werk', 'Breda']);
   assert.equal((await s.call('/api/go', { to: 'Nergens' })).status, 422);
 });
+test('"mijn huis" also works for a list', async () => { const s = setup(); await s.call('/api/settings', { home: 'Tilburg' }); assert.match(await s.ask('treinen vanaf mijn huis'), /^Tilburg, vertrek/); });
+test('a list for a fixed time shows the present once that time has passed', async () => {
+  const s = setup(); await s.ask('treinen vanaf Eindhoven om 8 uur');
+  s.at('2026-12-30T07:10:00Z'); const w = await s.widget(); assert.match(w.timesLong, /^08:13/);
+});
+test('a busy Transitous is not blamed on NS', async () => {
+  const src = createSources({ nsKey: KEY, contact: 'test', fetch: async () => new Response('', { status: 429 }) });
+  await assert.rejects(src.geocode('Breda'), (e) => !/NS/.test(e.message)); await assert.rejects(src.checkKey(), /NS/);
+});
+test('storage failure gives a proper error that the phone page can read', async () => {
+  const handle = createServer({ sourcesFor: (nsKey) => createSources({ nsKey, contact: 'test', fetch: fetchMock }), store: { get: async () => { throw new Error('blobs down'); }, set: async () => {} }, clock: () => now });
+  const r = await handle(new Request('https://x/api/widget', { method: 'POST', body: JSON.stringify({ key: KEY }) }));
+  assert.equal(r.status, 500); assert.equal(r.headers.get('access-control-allow-origin'), '*');
+});
+test('an unexpected error is told in the language of the question', async () => {
+  const s = setup(); await s.ask('hallo'); const get = s.data.get.bind(s.data); s.data.get = (k) => { if (k.startsWith('loc/')) throw new Error('x'); return get(k); };
+  assert.match(await s.ask('I want to go to Breda'), /went wrong/);
+});
+test('odd words are places, not built-in object names', async () => { const s = setup(); assert.match(await s.ask('ik wil naar constructor'), /Aankomst constructor/); });
+test('the same question at the same moment is sent once', async () => {
+  let n = 0; const src = createSources({ nsKey: KEY, contact: 'test', fetch: async (...a) => { n += 1; return fetchMock(...a); } });
+  await Promise.all([src.station('Tilburg'), src.station('Oisterwijk'), src.station('Eindhoven')]); assert.equal(n, 1);
+});
