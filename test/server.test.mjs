@@ -9,8 +9,8 @@ import { createServer } from '../lib/server.mjs';
 const now = new Date('2026-12-30T06:50:00Z');
 const stations = { payload: [['EHV', 'Eindhoven Centraal', 'Eindhoven C.'], ['TB', 'Tilburg', 'Tilburg'], ['OT', 'Oisterwijk', 'Oisterwijk'], ['EHS', 'Eindhoven Strijp-S', 'Strijp-S']].map(([code, lang, middel]) => ({ code, land: 'NL', lat: 51.44, lng: 5.48, namen: { lang, middel, kort: middel }, synoniemen: [] })) };
 const nsRow = (number, cat, dir, p, a, pt, at, cancelled = false) => ({ direction: dir, origin: dir, plannedDateTime: `2026-12-30T${p}:00+0100`, actualDateTime: `2026-12-30T${a}:00+0100`, plannedTrack: pt, actualTrack: at, product: { number, categoryCode: cat }, trainCategory: cat, cancelled });
-let deps; let nsDown;
-const reset = () => { nsDown = false; deps = { EHV: [nsRow('3524', 'IC', 'Den Haag Centraal', '08:13', '08:15', '5', '6'), nsRow('800', 'IC', 'Utrecht Centraal', '08:02', '08:02', '3', '3')], TB: [nsRow('6425', 'SPR', 'Weert', '08:39', '08:39', '1', '1')] }; };
+let deps; let nsDown; let busTrip;
+const reset = () => { nsDown = false; busTrip = false; deps = { EHV: [nsRow('3524', 'IC', 'Den Haag Centraal', '08:13', '08:15', '5', '6'), nsRow('800', 'IC', 'Utrecht Centraal', '08:02', '08:02', '3', '3')], TB: [nsRow('6425', 'SPR', 'Weert', '08:39', '08:39', '1', '1')] }; };
 const arrs = { TB: [nsRow('3524', 'IC', 'Eindhoven', '08:35', '08:37', '2', '2')], OT: [nsRow('6425', 'SPR', 'Tilburg Universiteit', '08:45', '08:45', '1', '1')] };
 const pl = (name, track) => ({ name, lat: 1, lon: 1, scheduledTrack: track, track });
 const leg = (mode, from, to, s, e, x = {}) => ({ mode, from, to, startTime: `2026-12-30T${s}:00Z`, endTime: `2026-12-30T${e}:00Z`, scheduledStartTime: `2026-12-30T${s}:00Z`, scheduledEndTime: `2026-12-30T${e}:00Z`, duration: (new Date(`2026-12-30T${e}:00Z`) - new Date(`2026-12-30T${s}:00Z`)) / 1000, realTime: false, ...x });
@@ -19,7 +19,7 @@ const itin = { startTime: '2026-12-30T07:01:00Z', endTime: '2026-12-30T07:45:00Z
   leg('REGIONAL_RAIL', pl('Eindhoven Centraal', '5'), pl('Tilburg', '2'), '07:13', '07:35', { realTime: true, routeShortName: 'IC35', tripShortName: '3524', headsign: 'Den Haag Centraal' }),
   leg('WALK', pl('Tilburg', '2'), pl('Tilburg', '1'), '07:35', '07:37'),
   leg('REGIONAL_RAIL', pl('Tilburg', '1'), pl('Oisterwijk', '1'), '07:39', '07:45', { realTime: true, routeShortName: 'S64', tripShortName: '6425', headsign: 'Weert' }) ] };
-const bus = (line, head, sched, track, live, dep = sched) => ({ place: { name: 'Eindhoven, Centraal Station', departure: `2026-12-30T${dep}:00Z`, scheduledDeparture: `2026-12-30T${sched}:00Z`, scheduledTrack: track, track }, mode: 'BUS', realTime: live, headsign: head, routeShortName: line, tripFrom: { name: 'X' }, cancelled: false, tripCancelled: false });
+const bus = (line, head, sched, track, live, dep = sched) => ({ place: { name: 'Eindhoven, Centraal Station', modes: ['REGIONAL_RAIL', 'BUS'], departure: `2026-12-30T${dep}:00Z`, scheduledDeparture: `2026-12-30T${sched}:00Z`, scheduledTrack: track, track }, mode: 'BUS', realTime: live, headsign: head, routeShortName: line, tripFrom: { name: 'X' }, cancelled: false, tripCancelled: false });
 const seen = [];
 const fetchMock = async (url, { headers }) => {
   const u = new URL(url); seen.push({ u, headers });
@@ -37,18 +37,23 @@ const fetchMock = async (url, { headers }) => {
     const code = u.searchParams.get('station');
     return ok({ payload: u.pathname.endsWith('arrivals') ? { arrivals: arrs[code] ?? [] } : { departures: deps[code] ?? [] } });
   }
-  if (u.pathname.endsWith('geocode')) return ok(u.searchParams.get('text') === 'Nergens' ? [] : [{ type: 'STOP', id: 'nl-x', name: u.searchParams.get('text'), country: 'NL', lat: 51.44, lon: 5.48, modes: ['BUS'] }]);
-  if (u.pathname.endsWith('plan')) return ok({ itineraries: [itin], direct: [] });
+  if (u.pathname.endsWith('geocode')) return ok(u.searchParams.get('text') === 'Nergens' ? [] : [{ type: 'STOP', id: 'nl-x', name: u.searchParams.get('text'), country: 'NL', lat: 51.44, lon: 5.48, modes: /centraal|station/i.test(u.searchParams.get('text')) ? ['REGIONAL_RAIL', 'BUS'] : ['BUS'] }]);
+  if (u.pathname.endsWith('plan')) {
+    const access = u.searchParams.get('preTransitModes');
+    if (access === 'BIKE') return ok({ itineraries: [{ ...itin, startTime: '2026-12-30T07:08:00Z', legs: [leg('BIKE', pl('START'), pl('Eindhoven Centraal', '5'), '07:08', '07:13'), ...itin.legs.slice(1)] }], direct: [] });
+    if (!access && busTrip) return ok({ itineraries: [{ ...itin, legs: [leg('BUS', pl('START'), pl('Eindhoven, Centraal Station', 'L'), '06:58', '07:06', { routeShortName: '4', tripId: 'b' }), leg('WALK', pl('Eindhoven, Centraal Station'), pl('Eindhoven Centraal', '5'), '07:06', '07:09'), ...itin.legs.slice(1)] }], direct: [] });
+    return ok({ itineraries: [itin], direct: [] });
+  }
   if (u.searchParams.get('mode') === 'RAIL') return ok({ stopTimes: [{ ...bus('IC35', 'Den Haag Centraal', '08:13', '5', false), mode: 'REGIONAL_RAIL' }] });
-  return ok({ stopTimes: [bus('119', 'ASML Veldhoven', '07:00', 'E', false), bus('403', 'Veldhoven De Dom/Berg', '07:03', 'C', true, '07:05')] });
+  return ok({ stopTimes: [{ ...bus('324', 'Geldrop', '07:01', '', true), place: { ...bus('324', 'Geldrop', '07:01', '', true).place, name: 'Eindhoven, 18 Septemberplein', modes: ['BUS'] } }, bus('119', 'ASML Veldhoven', '07:00', 'E', false), bus('403', 'Veldhoven De Dom/Berg', '07:03', 'C', true, '07:05')] });
 };
 const KEY = 'ns-key-0123456789abcdef';
-function setup() {
+function setup(travel = 'bus') {
   reset(); const data = new Map(); let clock = now;
   const handle = createServer({ sourcesFor: (nsKey) => createSources({ nsKey, contact: 'test', fetch: fetchMock }), store: { get: async (k) => data.get(k), set: async (k, v) => { data.set(k, JSON.parse(JSON.stringify(v))); } }, clock: () => clock });
   const call = (path, body, key = KEY) => handle(new Request(`https://x${path}`, { method: body ? 'POST' : 'GET', headers: { authorization: `Bearer ${key}` }, body: body && JSON.stringify({ key, ...body }) }));
   const ask = async (s, key = KEY) => {
-    if (!data.size) await call('/api/settings', { home: '51.4478,5.4857', work: 'Oisterwijk' });
+    if (!data.size) await call('/api/settings', { home: '51.4478,5.4857', work: 'Oisterwijk', travel, margin: 0 });
     return (await (await call('/v1/chat/completions', { model: 'openclaw', messages: [{ role: 'user', content: s }] }, key)).json()).choices[0].message.content;
   };
   return { call, data, handle, at: (x) => { clock = new Date(x); }, ask, widget: async (key = KEY) => (await call('/api/widget', {}, key)).json() };
@@ -76,7 +81,7 @@ test('missed connection is reported', async () => { const s = setup(); deps.TB[0
 test('a problem title is never cut off', () => { for (const l of ['nl', 'en']) for (const k of ['alarmCancelled', 'alarmBroken', 'alarmUnchecked', 'leave']) assert.ok(width(words(l)[k]) <= 194, words(l)[k]); });
 test('cancelled train is reported', async () => { const s = setup(); deps.EHV[0].cancelled = true; assert.match(await s.ask('Ik wil naar Oisterwijk'), /vervalt/); });
 test('NS down: answer is marked as unchecked', async () => { const s = setup(); await s.ask('hallo'); nsDown = true; assert.match(await s.ask('Ik wil naar Oisterwijk'), /niet bij NS gecontroleerd/); });
-test('bus board has bays and marks timetable-only', async () => { const s = setup(); const a = await s.ask('bussen vanaf Eindhoven Centraal'); assert.match(a, /08:00 {2}119 {2}ASML Veldhoven {2}plan {2}perron E/); assert.match(a, /08:03 {2}403 .*\+2 {2}perron C/); console.log(a); });
+test('bus board has bays and marks timetable-only', async () => { const s = setup(); const a = await s.ask('bussen vanaf Eindhoven Centraal'); assert.match(a, /08:00 {2}119 {2}ASML Veldhoven {2}plan {2}perron E/); assert.match(a, /08:03 {2}403 .*\+2 {2}perron C/); assert.doesNotMatch(a, /Geldrop/, 'another stop nearby'); });
 test('train board sorted, English', async () => { const a = await setup().ask('show me the trains leaving Eindhoven'); assert.match(a, /08:02 {2}IC {2}Utrecht Centraal {2}on time {2}platform 3\n08:13/); });
 test('NS fails for a list: the reason is shown', async () => { const s = setup(); await s.ask('hallo'); nsDown = true; assert.match(await s.ask('treinen vanaf Tilburg'), /niet bij NS gecontroleerd|fout 503/); });
 test('unknown place, unknown question', async () => { const s = setup(); assert.match(await s.ask('ik wil naar Nergens'), /niet gevonden: Nergens/); assert.match(await s.ask('hoe oud is de koning'), /Zeg bijvoorbeeld/); });
@@ -95,7 +100,7 @@ test('the NS key is never stored, and users do not see each other', async () => 
 });
 test('settings: places are checked, work is an alias, the phone page may call it', async () => {
   const s = setup();
-  assert.deepEqual((await (await s.call('/api/settings', { home: 'Tilburg', work: 'Oisterwijk' })).json()).found, { home: 'Tilburg', work: 'Oisterwijk' });
+  assert.deepEqual((await (await s.call('/api/settings', { home: 'Tilburg', work: 'Oisterwijk', travel: 'bus' })).json()).found, { home: 'Tilburg', work: 'Oisterwijk' });
   assert.equal((await s.call('/api/settings', { home: 'Nergens' })).status, 422);
   assert.match(await s.ask('ik wil naar mijn werk'), /Aankomst Oisterwijk/);
   const pre = await s.handle(new Request('https://x/api/settings', { method: 'OPTIONS' }));
@@ -120,4 +125,34 @@ test('no widget text can wrap, so rows stay in line', async () => {
 test('later train board falls back to the timetable and says so', async () => {
   const s = setup(); const a = await s.ask('treinen vanaf Eindhoven om 9 uur'); assert.match(a, /niet bij NS gecontroleerd/);
   assert.equal(seen.at(-1).u.searchParams.get('mode'), 'RAIL');
+});
+
+test('asks walk, bike or bus, with times, and takes the answer', async () => {
+  const s = setup('ask'); busTrip = true;
+  const q = await s.ask('Ik wil naar Oisterwijk');
+  assert.match(q, /Lopen: ga weg om 08:01, aankomst 08:45/); assert.match(q, /Fiets: ga weg om 08:05/, '5 min cycling and 3 min parking');
+  assert.equal((await s.widget()).title, 'G2 OV');
+  const a = await s.ask('fiets'); assert.match(a, /Ga weg om 08:05/); assert.match(a, /5 min fietsen/);
+  assert.equal((await s.widget()).title, 'Ga weg om');
+  s.at('2026-12-30T06:58:00Z'); assert.match(await s.ask('lopen'), /spoor/); s.at('2026-12-30T08:05:00Z'); assert.match(await s.ask('lopen'), /niets gevraagd/);
+});
+test('bus is offered only when there is a bus', async () => { assert.doesNotMatch(await setup('ask').ask('Ik wil naar Oisterwijk'), /^Bus:/m); const s = setup('ask'); busTrip = true; assert.match(await s.ask('Ik wil naar Oisterwijk'), /^Bus: ga weg om 07:58/m); });
+test('spare minutes make you leave earlier', async () => { const s = setup(); await s.ask('hallo'); await s.call('/api/settings', { home: '51.4478,5.4857', travel: 'walk', margin: 4 }); assert.match(await s.ask('Ik wil naar Oisterwijk'), /Ga weg om 07:57/); });
+test('GPS: used while fresh, rounded, and never saved with the trip', async () => {
+  const s = setup(); await s.ask('hallo');
+  assert.match(await s.ask('ik wil naar Oisterwijk vanaf hier'), /weet niet waar je bent/);
+  const m = await (await s.call('/api/start', { lat: 51.123456, lon: 5.654321 })).json();
+  assert.equal(m.here, true); assert.deepEqual(m.places.map((p) => p.label), ['Thuis', 'Werk']);
+  assert.match(await s.ask('ik wil naar Oisterwijk'), /^Vanaf je locatie\./);
+  assert.equal(seen.filter((x) => x.u.pathname.endsWith('plan')).at(-1).u.searchParams.get('fromPlace'), '51.1235,5.6543');
+  assert.ok(![...s.data].some(([k, v]) => k.startsWith('last/') && JSON.stringify(v).includes('51.12')));
+  s.at('2026-12-30T07:06:00Z'); assert.doesNotMatch(await s.ask('ik wil naar Oisterwijk'), /Vanaf je locatie/);
+  assert.equal((await (await s.call('/api/start', { lat: 'x', lon: 5 })).json()).here, false);
+});
+test('menu on the glasses: compare, choose, remember', async () => {
+  const s = setup('ask'); await s.ask('hallo');
+  const c = await (await s.call('/api/go', { to: 'Breda' })).json(); assert.deepEqual(c.options.map((o) => o.mode), ['walk', 'bike']);
+  const d = await (await s.call('/api/go', { to: 'Breda', mode: 'bike' })).json(); assert.match(d.text, /5 min fietsen/);
+  assert.deepEqual((await (await s.call('/api/start', {})).json()).places.map((p) => p.label), ['Thuis', 'Werk', 'Breda']);
+  assert.equal((await s.call('/api/go', { to: 'Nergens' })).status, 422);
 });

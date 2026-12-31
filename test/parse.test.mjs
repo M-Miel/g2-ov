@@ -35,4 +35,7 @@ for (const [s, place, modes, arrivals, when] of boards) test(s, () => {
   const r = parse(s, now);
   assert.deepEqual([r.type, r.place, r.modes, r.arrivals, at(r.when)], ['board', place, modes, arrivals, when]);
 });
+for (const [s, mode] of [['fiets', 'bike'], ['met de fiets', 'bike'], ['ik ga lopen', 'walk'], ['de bus', 'bus'], ['take the bus', 'bus'], ['bike', 'bike'], ['Walking please', 'walk']]) test(`answer: ${s}`, () => assert.deepEqual([parse(s, now).type, parse(s, now).mode], ['mode', mode]));
+for (const [s, to, mode] of [['ik wil met de fiets naar Oisterwijk om 9 uur', 'Oisterwijk', 'bike'], ['I want to go to Breda by bike', 'Breda', 'bike'], ['ik wil naar Tilburg met de bus', 'Tilburg', 'bus'], ['ik wil lopend naar Tilburg', 'Tilburg', 'walk']]) test(s, () => { const r = parse(s, now); assert.deepEqual([r.type, r.to, r.mode], ['trip', to, mode]); });
+test('buses are still a list, not an answer', () => assert.equal(parse('bussen vanaf Eindhoven Centraal', now).type, 'board'));
 test('unknown', () => assert.equal(parse('hoe oud is de koning', now).type, 'unknown'));
