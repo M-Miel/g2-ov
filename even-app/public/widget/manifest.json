@@ -42,7 +42,8 @@
    "namesLong": "$.namesLong",
    "statusesLong": "$.statusesLong",
    "tracksLong": "$.tracksLong",
-   "foot": "$.foot"
+   "foot": "$.foot",
+   "notice": "$.notice"
   }
  },
  "defaultData": {
@@ -65,7 +66,8 @@
    "tracksLong": " ",
    "names": "Vraag een reis aan",
    "namesLong": "Vraag een reis aan",
-   "foot": " "
+   "foot": " ",
+   "notice": " "
   }
  },
  "bindings": {
@@ -122,6 +124,9 @@
   },
   "foot": {
    "from": "data.foot"
+  },
+  "notice": {
+   "from": "data.notice"
   }
  }
 }

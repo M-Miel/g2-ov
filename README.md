@@ -28,6 +28,14 @@ By voice: "Ik wil naar Oisterwijk" gives the same comparison. Answer with "Hey E
 
 If a train could not be checked with NS, the answer says so. "plan" means timetable only: buses that start at a station often get live times only once they have left, and trains more than two hours ahead have none yet.
 
+## Notices
+
+The widget shows notices that affect the trip you chose, for example "Let op IC: rijdt minder vaak". The expanded view and the voice answer give the full text.
+
+- Shown: cancelled or fewer services, detours, closed stops, replacement buses, extra travel time and early last rides.
+- Left out: notices about other lines, other stretches or other days, and news that does not change your ride.
+- Notices come from Transitous and are refreshed about every five minutes. Operators write them as free text, so a notice can be missed. Delays and cancellations of your own ride are checked separately.
+
 ## Your own NS key
 
 Everyone uses their own free NS key. You enter it in the Even app, and it is also your login.
