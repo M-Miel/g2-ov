@@ -27,11 +27,18 @@ const fetchMock = async (url, { headers }) => {
   if (u.hostname.includes('ns.nl')) {
     if (nsDown) return new Response('', { status: 503 });
     if (u.pathname.endsWith('stations')) return ok(stations);
+    if (u.pathname.endsWith('/v3/trips')) {
+      const [f, t] = [u.searchParams.get('fromStation'), u.searchParams.get('toStation')];
+      const end = (x, code) => ({ stationCode: code, plannedDateTime: x.plannedDateTime, actualDateTime: x.actualDateTime, plannedTrack: x.plannedTrack, actualTrack: x.actualTrack });
+      return ok({ trips: (deps[f] ?? []).flatMap((d) => (arrs[t] ?? []).filter((x) => x.product.number === d.product.number).map((x) => ({ legs: [{ cancelled: d.cancelled, product: d.product, origin: end(d, f), destination: end(x, t) }] }))) });
+    }
+    assert.equal(u.searchParams.has('dateTime'), false, 'NS boards ignore dateTime');
     const code = u.searchParams.get('station');
     return ok({ payload: u.pathname.endsWith('arrivals') ? { arrivals: arrs[code] ?? [] } : { departures: deps[code] ?? [] } });
   }
   if (u.pathname.endsWith('geocode')) return ok(u.searchParams.get('text') === 'Nergens' ? [] : [{ type: 'STOP', id: 'nl-x', name: u.searchParams.get('text'), country: 'NL', lat: 51.44, lon: 5.48, modes: ['BUS'] }]);
   if (u.pathname.endsWith('plan')) return ok({ itineraries: [itin], direct: [] });
+  if (u.searchParams.get('mode') === 'RAIL') return ok({ stopTimes: [{ ...bus('IC35', 'Den Haag Centraal', '08:13', '5', false), mode: 'REGIONAL_RAIL' }] });
   return ok({ stopTimes: [bus('119', 'ASML Veldhoven', '07:00', 'E', false), bus('403', 'Veldhoven De Dom/Berg', '07:03', 'C', true, '07:05')] });
 };
 function setup(nsKey = 'k') {
@@ -81,4 +88,8 @@ test('no widget text can wrap, so rows stay in line', async () => {
     for (const k of ['big1', 'big2', 'bigTrack']) assert.equal(Buffer.from(w[k], 'base64').readUInt32BE(16), 100);
     if (process.env.SHOW) console.log(JSON.stringify(w));
   }
+});
+test('later train board falls back to the timetable and says so', async () => {
+  const s = setup(); const a = await s.ask('treinen vanaf Eindhoven om 9 uur'); assert.match(a, /niet bij NS gecontroleerd/);
+  assert.equal(seen.at(-1).u.searchParams.get('mode'), 'RAIL');
 });

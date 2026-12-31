@@ -11,7 +11,8 @@ Ask for Dutch public transport by voice on Even G2 glasses. The answer also stay
 
 | Part | Source |
 |---|---|
-| Train times, delays, tracks, cancellations | NS API |
+| Trains in a trip: times, delays, tracks, cancellations | NS Reisinformatie API, `/api/v3/trips` (any date) |
+| Train departure and arrival lists | NS Reisinformatie API (about the coming hour; later times use the timetable and say so) |
 | Bus, tram, metro times and bays | Transitous (openOV data) |
 | Route, transfers and walking time | Transitous; each train is then looked up at NS by train number |
 
