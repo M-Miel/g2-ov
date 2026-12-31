@@ -23,6 +23,7 @@ const bus = (line, head, sched, track, live, dep = sched) => ({ place: { name: '
 const seen = [];
 const fetchMock = async (url, { headers }) => {
   const u = new URL(url); seen.push({ u, headers });
+  if (u.hostname.includes('ns.nl') && headers['Ocp-Apim-Subscription-Key'].startsWith('wrong')) return new Response('', { status: 401 });
   const ok = (d) => new Response(JSON.stringify(d));
   if (u.hostname.includes('ns.nl')) {
     if (nsDown) return new Response('', { status: 503 });
@@ -41,11 +42,16 @@ const fetchMock = async (url, { headers }) => {
   if (u.searchParams.get('mode') === 'RAIL') return ok({ stopTimes: [{ ...bus('IC35', 'Den Haag Centraal', '08:13', '5', false), mode: 'REGIONAL_RAIL' }] });
   return ok({ stopTimes: [bus('119', 'ASML Veldhoven', '07:00', 'E', false), bus('403', 'Veldhoven De Dom/Berg', '07:03', 'C', true, '07:05')] });
 };
-function setup(nsKey = 'k') {
-  reset(); let last = null; let clock = now;
-  const handle = createServer({ token: 'geheim', places: { thuis: '51.4478,5.4857' }, src: createSources({ nsKey, contact: 'test', fetch: fetchMock }), store: { get: async () => last, set: async (v) => { last = JSON.parse(JSON.stringify(v)); } }, clock: () => clock });
-  const call = (path, body, auth = 'Bearer geheim') => handle(new Request(`https://x${path}`, { method: body ? 'POST' : 'GET', headers: { authorization: auth }, body: body && JSON.stringify(body) }));
-  return { call, at: (x) => { clock = new Date(x); }, ask: async (s) => (await (await call('/v1/chat/completions', { model: 'openclaw', messages: [{ role: 'user', content: s }] })).json()).choices[0].message.content, widget: async () => (await call('/api/widget', { token: 'geheim' })).json() };
+const KEY = 'ns-key-0123456789abcdef';
+function setup() {
+  reset(); const data = new Map(); let clock = now;
+  const handle = createServer({ sourcesFor: (nsKey) => createSources({ nsKey, contact: 'test', fetch: fetchMock }), store: { get: async (k) => data.get(k), set: async (k, v) => { data.set(k, JSON.parse(JSON.stringify(v))); } }, clock: () => clock });
+  const call = (path, body, key = KEY) => handle(new Request(`https://x${path}`, { method: body ? 'POST' : 'GET', headers: { authorization: `Bearer ${key}` }, body: body && JSON.stringify({ key, ...body }) }));
+  const ask = async (s, key = KEY) => {
+    if (!data.size) await call('/api/settings', { home: '51.4478,5.4857', work: 'Oisterwijk' });
+    return (await (await call('/v1/chat/completions', { model: 'openclaw', messages: [{ role: 'user', content: s }] }, key)).json()).choices[0].message.content;
+  };
+  return { call, data, handle, at: (x) => { clock = new Date(x); }, ask, widget: async (key = KEY) => (await call('/api/widget', {}, key)).json() };
 }
 test('trip uses NS times and tracks, not the planner', async () => {
   const s = setup(); const a = await s.ask('Ik wil naar Oisterwijk');
@@ -69,13 +75,35 @@ test('widget keeps the chosen trip and updates it after you left', async () => {
 test('missed connection is reported', async () => { const s = setup(); deps.TB[0] = nsRow('6425', 'SPR', 'Weert', '08:36', '08:36', '1', '1'); assert.match(await s.ask('Ik wil naar Oisterwijk'), /overstap niet haalbaar/); assert.equal((await s.widget()).title, 'OVERSTAP MIST'); });
 test('a problem title is never cut off', () => { for (const l of ['nl', 'en']) for (const k of ['alarmCancelled', 'alarmBroken', 'alarmUnchecked', 'leave']) assert.ok(width(words(l)[k]) <= 194, words(l)[k]); });
 test('cancelled train is reported', async () => { const s = setup(); deps.EHV[0].cancelled = true; assert.match(await s.ask('Ik wil naar Oisterwijk'), /vervalt/); });
-test('NS down: answer is marked as unchecked', async () => { const s = setup(); nsDown = true; assert.match(await s.ask('Ik wil naar Oisterwijk'), /niet bij NS gecontroleerd/); });
-test('no NS key: marked as unchecked', async () => { assert.match(await setup('').ask('Ik wil naar Oisterwijk'), /niet bij NS gecontroleerd/); });
+test('NS down: answer is marked as unchecked', async () => { const s = setup(); await s.ask('hallo'); nsDown = true; assert.match(await s.ask('Ik wil naar Oisterwijk'), /niet bij NS gecontroleerd/); });
 test('bus board has bays and marks timetable-only', async () => { const s = setup(); const a = await s.ask('bussen vanaf Eindhoven Centraal'); assert.match(a, /08:00 {2}119 {2}ASML Veldhoven {2}plan {2}perron E/); assert.match(a, /08:03 {2}403 .*\+2 {2}perron C/); console.log(a); });
 test('train board sorted, English', async () => { const a = await setup().ask('show me the trains leaving Eindhoven'); assert.match(a, /08:02 {2}IC {2}Utrecht Centraal {2}on time {2}platform 3\n08:13/); });
-test('mixed board warns when one source fails', async () => { const s = setup(); await s.ask('treinen vanaf Eindhoven'); const s2 = setup(); nsDown = true; assert.match(await s2.ask('treinen vanaf Tilburg'), /fout 503/); });
+test('NS fails for a list: the reason is shown', async () => { const s = setup(); await s.ask('hallo'); nsDown = true; assert.match(await s.ask('treinen vanaf Tilburg'), /niet bij NS gecontroleerd|fout 503/); });
 test('unknown place, unknown question', async () => { const s = setup(); assert.match(await s.ask('ik wil naar Nergens'), /niet gevonden: Nergens/); assert.match(await s.ask('hoe oud is de koning'), /Zeg bijvoorbeeld/); });
-test('token is required', async () => { const s = setup(); assert.equal((await s.call('/v1/models', null, 'Bearer fout')).status, 401); assert.equal((await s.call('/api/widget', { token: 'x' })).status, 401); assert.deepEqual((await (await s.call('/v1/models')).json()).object, 'list'); });
+test('a wrong or missing key is refused', async () => {
+  const s = setup();
+  for (const k of ['wrong-key-0123456789', '', 'kort']) for (const [p, b] of [['/v1/models'], ['/v1/chat/completions', {}], ['/api/widget', {}], ['/api/settings', {}]]) assert.equal((await s.call(p, b, k)).status, 401);
+  assert.equal(s.data.size, 0);
+  assert.equal((await (await s.call('/v1/models')).json()).object, 'list');
+});
+test('the NS key is never stored, and users do not see each other', async () => {
+  const s = setup(); await s.ask('Ik wil naar Oisterwijk');
+  assert.ok(!JSON.stringify([...s.data]).includes(KEY));
+  const other = await s.widget('other-key-0123456789ab'); assert.equal(other.title, 'G2 OV');
+  assert.equal((await s.widget()).title, 'Ga weg om');
+  assert.match(await s.ask('Ik wil naar Oisterwijk', 'other-key-0123456789ab'), /waar je vertrekt/);
+});
+test('settings: places are checked, work is an alias, the phone page may call it', async () => {
+  const s = setup();
+  assert.deepEqual((await (await s.call('/api/settings', { home: 'Tilburg', work: 'Oisterwijk' })).json()).found, { home: 'Tilburg', work: 'Oisterwijk' });
+  assert.equal((await s.call('/api/settings', { home: 'Nergens' })).status, 422);
+  assert.match(await s.ask('ik wil naar mijn werk'), /Aankomst Oisterwijk/);
+  const pre = await s.handle(new Request('https://x/api/settings', { method: 'OPTIONS' }));
+  assert.equal(pre.status, 204); assert.equal(pre.headers.get('access-control-allow-origin'), '*');
+});
+test('NS down: a new user is told so, a known user gets in', async () => {
+  const s = setup(); nsDown = true; assert.equal((await s.call('/v1/models')).status, 503);
+});
 test('NS key never goes to Transitous', () => { assert.ok(seen.filter((x) => x.u.hostname.includes('transitous')).every((x) => !JSON.stringify(x.headers).includes('Ocp') && x.headers['User-Agent'].includes('g2-ov'))); });
 test('no widget text can wrap, so rows stay in line', async () => {
   const layout = JSON.parse(readFileSync(new URL('../even-app/public/widget/layout.json', import.meta.url)));

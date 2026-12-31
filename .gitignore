@@ -2,3 +2,4 @@ node_modules
 *.ehpk
 .env
 .netlify
+even-app/public/settings.js
