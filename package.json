@@ -1,0 +1,22 @@
+{
+  "name": "g2-ov",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "ask": "node ask.mjs",
+    "backend": "node setup.mjs",
+    "build": "esbuild even-app/src/settings.js --bundle --format=iife --target=safari16 --outfile=even-app/public/settings.js",
+    "pack": "npm run build && evenhub pack even-app/app.json even-app/public --sdk-ver 0.0.16 -o g2-ov.ehpk"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^10.0.0"
+  },
+  "devDependencies": {
+    "@evenrealities/even_hub_sdk": "0.0.16",
+    "@evenrealities/evenhub-cli": "0.3.2",
+    "esbuild": "^0.25.0"
+  }
+}

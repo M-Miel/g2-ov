@@ -1,0 +1,173 @@
+{
+ "card": {
+  "containerTotalNum": 10,
+  "textObject": [
+   {
+    "containerID": 1,
+    "containerName": "title",
+    "xPosition": 16,
+    "yPosition": 6,
+    "width": 196,
+    "height": 28,
+    "content": "G2 OV"
+   },
+   {
+    "containerID": 3,
+    "containerName": "hero",
+    "xPosition": 16,
+    "yPosition": 98,
+    "width": 320,
+    "height": 28,
+    "content": ""
+   },
+   {
+    "containerID": 4,
+    "containerName": "trackLabel",
+    "xPosition": 212,
+    "yPosition": 6,
+    "width": 140,
+    "height": 28,
+    "content": ""
+   },
+   {
+    "containerID": 5,
+    "containerName": "times",
+    "xPosition": 16,
+    "yPosition": 142,
+    "width": 62,
+    "height": 140,
+    "content": ""
+   },
+   {
+    "containerID": 6,
+    "containerName": "names",
+    "xPosition": 84,
+    "yPosition": 142,
+    "width": 150,
+    "height": 140,
+    "content": "Vraag een reis aan"
+   },
+   {
+    "containerID": 7,
+    "containerName": "statuses",
+    "xPosition": 236,
+    "yPosition": 142,
+    "width": 78,
+    "height": 140,
+    "content": ""
+   },
+   {
+    "containerID": 8,
+    "containerName": "tracks",
+    "xPosition": 314,
+    "yPosition": 142,
+    "width": 36,
+    "height": 140,
+    "content": ""
+   }
+  ],
+  "imageObject": [
+   {
+    "containerID": 10,
+    "containerName": "big1",
+    "xPosition": 14,
+    "yPosition": 36,
+    "width": 100,
+    "height": 60
+   },
+   {
+    "containerID": 11,
+    "containerName": "big2",
+    "xPosition": 114,
+    "yPosition": 36,
+    "width": 100,
+    "height": 60
+   },
+   {
+    "containerID": 12,
+    "containerName": "bigTrack",
+    "xPosition": 244,
+    "yPosition": 36,
+    "width": 100,
+    "height": 60
+   }
+  ]
+ },
+ "expanded": {
+  "containerTotalNum": 8,
+  "textObject": [
+   {
+    "containerID": 1,
+    "containerName": "titleLong",
+    "xPosition": 16,
+    "yPosition": 6,
+    "width": 404,
+    "height": 28,
+    "content": "G2 OV"
+   },
+   {
+    "containerID": 2,
+    "containerName": "clock",
+    "xPosition": 504,
+    "yPosition": 6,
+    "width": 62,
+    "height": 28,
+    "content": ""
+   },
+   {
+    "containerID": 3,
+    "containerName": "timesLong",
+    "xPosition": 16,
+    "yPosition": 46,
+    "width": 62,
+    "height": 196,
+    "content": ""
+   },
+   {
+    "containerID": 4,
+    "containerName": "linesLong",
+    "xPosition": 88,
+    "yPosition": 46,
+    "width": 50,
+    "height": 196,
+    "content": ""
+   },
+   {
+    "containerID": 5,
+    "containerName": "namesLong",
+    "xPosition": 144,
+    "yPosition": 46,
+    "width": 278,
+    "height": 196,
+    "content": "Vraag een reis aan"
+   },
+   {
+    "containerID": 6,
+    "containerName": "statusesLong",
+    "xPosition": 432,
+    "yPosition": 46,
+    "width": 80,
+    "height": 196,
+    "content": ""
+   },
+   {
+    "containerID": 7,
+    "containerName": "tracksLong",
+    "xPosition": 522,
+    "yPosition": 46,
+    "width": 46,
+    "height": 196,
+    "content": ""
+   },
+   {
+    "containerID": 8,
+    "containerName": "foot",
+    "xPosition": 16,
+    "yPosition": 250,
+    "width": 544,
+    "height": 28,
+    "content": ""
+   }
+  ]
+ }
+}

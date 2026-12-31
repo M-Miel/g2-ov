@@ -1,0 +1,127 @@
+{
+ "layout": "layout.json",
+ "config": {
+  "token": {
+   "type": "string",
+   "source": {
+    "localStorage": "ovToken"
+   },
+   "required": true
+  }
+ },
+ "interval": {
+  "seconds": 60
+ },
+ "data": {
+  "interval": 60,
+  "endpoint": "https://YOUR-SITE.netlify.app/api/widget",
+  "request": {
+   "method": "POST",
+   "url": "https://YOUR-SITE.netlify.app/api/widget",
+   "body": {
+    "token": {
+     "from": "config.token"
+    }
+   }
+  },
+  "responseMap": {
+   "title": "$.title",
+   "clock": "$.clock",
+   "hero": "$.hero",
+   "trackLabel": "$.trackLabel",
+   "times": "$.times",
+   "names": "$.names",
+   "statuses": "$.statuses",
+   "tracks": "$.tracks",
+   "big1": "$.big1",
+   "big2": "$.big2",
+   "bigTrack": "$.bigTrack",
+   "titleLong": "$.titleLong",
+   "timesLong": "$.timesLong",
+   "linesLong": "$.linesLong",
+   "namesLong": "$.namesLong",
+   "statusesLong": "$.statusesLong",
+   "tracksLong": "$.tracksLong",
+   "foot": "$.foot"
+  }
+ },
+ "defaultData": {
+  "config": {},
+  "response": {
+   "title": "G2 OV",
+   "titleLong": "G2 OV",
+   "hero": " ",
+   "big1": "iVBORw0KGgoAAAANSUhEUgAAAGQAAAA8CAAAAAC1VEASAAAAHUlEQVR4nO3BMQEAAADCoPVPbQwfoAAAAAAAgKcBF6wAAWJGTYEAAAAASUVORK5CYII=",
+   "big2": "iVBORw0KGgoAAAANSUhEUgAAAGQAAAA8CAAAAAC1VEASAAAAHUlEQVR4nO3BMQEAAADCoPVPbQwfoAAAAAAAgKcBF6wAAWJGTYEAAAAASUVORK5CYII=",
+   "bigTrack": "iVBORw0KGgoAAAANSUhEUgAAAGQAAAA8CAAAAAC1VEASAAAAHUlEQVR4nO3BMQEAAADCoPVPbQwfoAAAAAAAgKcBF6wAAWJGTYEAAAAASUVORK5CYII=",
+   "trackLabel": " ",
+   "clock": " ",
+   "times": " ",
+   "statuses": " ",
+   "tracks": " ",
+   "timesLong": " ",
+   "linesLong": " ",
+   "statusesLong": " ",
+   "tracksLong": " ",
+   "names": "Vraag een reis aan",
+   "namesLong": "Vraag een reis aan",
+   "foot": " "
+  }
+ },
+ "bindings": {
+  "title": {
+   "from": "data.title"
+  },
+  "clock": {
+   "from": "data.clock"
+  },
+  "hero": {
+   "from": "data.hero"
+  },
+  "trackLabel": {
+   "from": "data.trackLabel"
+  },
+  "times": {
+   "from": "data.times"
+  },
+  "names": {
+   "from": "data.names"
+  },
+  "statuses": {
+   "from": "data.statuses"
+  },
+  "tracks": {
+   "from": "data.tracks"
+  },
+  "big1": {
+   "from": "data.big1"
+  },
+  "big2": {
+   "from": "data.big2"
+  },
+  "bigTrack": {
+   "from": "data.bigTrack"
+  },
+  "titleLong": {
+   "from": "data.titleLong"
+  },
+  "timesLong": {
+   "from": "data.timesLong"
+  },
+  "linesLong": {
+   "from": "data.linesLong"
+  },
+  "namesLong": {
+   "from": "data.namesLong"
+  },
+  "statusesLong": {
+   "from": "data.statusesLong"
+  },
+  "tracksLong": {
+   "from": "data.tracksLong"
+  },
+  "foot": {
+   "from": "data.foot"
+  }
+ }
+}

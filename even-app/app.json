@@ -1,0 +1,8 @@
+{
+  "package_id": "nl.g2ov.widget", "edition": "202601", "name": "G2 OV", "version": "1.0.0",
+  "min_app_version": "2.5.0", "min_sdk_version": "0.0.16", "entrypoint": "index.html",
+  "tagline": "Dutch trains and buses at a glance",
+  "description": "Shows the departures or trip you last asked for by voice.",
+  "permissions": [{ "name": "network", "desc": "Gets your trip from your own backend.", "whitelist": ["https://YOUR-SITE.netlify.app"] }],
+  "supported_languages": ["en"]
+}
