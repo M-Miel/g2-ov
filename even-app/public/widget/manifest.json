@@ -1,10 +1,10 @@
 {
  "layout": "layout.json",
  "config": {
-  "token": {
+  "nsKey": {
    "type": "string",
    "source": {
-    "localStorage": "ovToken"
+    "localStorage": "nsKey"
    },
    "required": true
   }
@@ -19,8 +19,8 @@
    "method": "POST",
    "url": "https://YOUR-SITE.netlify.app/api/widget",
    "body": {
-    "token": {
-     "from": "config.token"
+    "key": {
+     "from": "config.nsKey"
     }
    }
   },
