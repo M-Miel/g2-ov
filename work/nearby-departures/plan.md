@@ -11,7 +11,7 @@ next: owner reviews the pull request and tries the items under "Not checked" in 
 ## Steps
 
 - [ ] 1. **Owner:** try opening the app by voice, see "Voice test" below.
-- [x] 2. Tag the old version: `v1.2.0-trip-planner` on `523bda6`.
+- [ ] 2. **Owner:** tag the old version: `git tag v1.2.0-trip-planner 523bda6 && git push origin v1.2.0-trip-planner`. GitHub refused the tag from the build workspace.
 - [x] 3. `nearestStations(lat, lon, n)` in `lib/sources.mjs`: unique Dutch stations by straight-line distance.
 - [x] 4. `nearbyStops(lat, lon)` in `lib/sources.mjs`: bus, tram and metro within 200, then 500, then 1200 m, grouped by stop name.
 - [x] 5. `lib/nearby.mjs`: drop ignored rows, then take the closest stop and station with a departure in the next 60 minutes, at most 4 rows each.

@@ -18,3 +18,5 @@
 - [ ] Refreshing with the phone locked in a pocket.
 - [ ] The widget on the Dashboard.
 - [ ] Opening by voice: see "Voice test" in [plan.md](plan.md).
+
+Pictures, with example data: [glasses](glasses.png), [phone](phone.png).
