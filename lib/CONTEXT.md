@@ -5,6 +5,7 @@ Plain ES modules without a framework. `netlify/functions/ov.mjs` connects them t
 | File | Job |
 |---|---|
 | `server.mjs` | Routes, login, and everything that is stored |
+| `nearby.mjs` | What leaves near you, and the ignore list |
 | `sources.mjs` | Every request to NS and Transitous, and the caching |
 | `ov.mjs` | Lists and trips, as voice answer and as widget |
 | `notices.mjs` | Which service notices affect a trip |
@@ -16,7 +17,7 @@ Plain ES modules without a framework. `netlify/functions/ov.mjs` connects them t
 ## Rules
 
 - A new route goes in `server.mjs` and in `config.path` of `netlify/functions/ov.mjs`.
-- Storage is per user, under a hash of the key: `user/`, `loc/`, `last/`, `recent/`, `ask/`.
+- Storage is per user, under a hash of the key: `user/`, `loc/`, `ignore/`, `last/`, `recent/`, `ask/`.
 - Round a location to 4 decimals before it is stored or sent on.
 - Errors a user may read are an `OvError` in Dutch or in the language of the question.
 

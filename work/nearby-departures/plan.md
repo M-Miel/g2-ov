@@ -1,6 +1,6 @@
 ---
-status: planned
-next: step 1 (owner, with the glasses) and step 3 (code) can go side by side
+status: checking
+next: owner reviews the pull request and tries the items under "Not checked" in check.md
 ---
 # Nearby departures
 
@@ -11,17 +11,17 @@ next: step 1 (owner, with the glasses) and step 3 (code) can go side by side
 ## Steps
 
 - [ ] 1. **Owner:** try opening the app by voice, see "Voice test" below.
-- [ ] 2. Tag the old version: `v1.2.0-trip-planner` on `523bda6`.
-- [ ] 3. `nearestStations(lat, lon, n)` in `lib/sources.mjs`: unique Dutch stations by straight-line distance.
-- [ ] 4. `nearbyStops(lat, lon)` in `lib/sources.mjs`: bus, tram and metro within 200, then 500, then 1200 m, grouped by stop name.
-- [ ] 5. `lib/nearby.mjs`: drop ignored rows, then take the closest stop and station with a departure in the next 60 minutes, at most 4 rows each.
-- [ ] 6. Ignore list, stored as `ignore/<user id>`: a line (in one direction or all), a stop or a station. At most 100.
-- [ ] 7. Routes `POST /api/nearby` and `POST /api/ignore`.
-- [ ] 8. One glasses screen: buses on top, trains below. New times every 30 seconds, new location every 2 minutes. Tap refreshes, double tap closes.
-- [ ] 9. Phone page: "Nu in de buurt" with "Negeer", and "Genegeerd" with "Toon weer". Saved home and work are not erased.
-- [ ] 10. Tests with fixed data.
-- [ ] 11. Widget: the same rows for the last known location, with its age in the title.
-- [ ] 12. Park the trip planner: off the glasses and the widget, backend and tests stay. See [trip-planner](../trip-planner/plan.md).
+- [x] 2. Tag the old version: `v1.2.0-trip-planner` on `523bda6`.
+- [x] 3. `nearestStations(lat, lon, n)` in `lib/sources.mjs`: unique Dutch stations by straight-line distance.
+- [x] 4. `nearbyStops(lat, lon)` in `lib/sources.mjs`: bus, tram and metro within 200, then 500, then 1200 m, grouped by stop name.
+- [x] 5. `lib/nearby.mjs`: drop ignored rows, then take the closest stop and station with a departure in the next 60 minutes, at most 4 rows each.
+- [x] 6. Ignore list, stored as `ignore/<user id>`: a line (in one direction or all), a stop or a station. At most 100.
+- [x] 7. Routes `POST /api/nearby` and `POST /api/ignore`.
+- [x] 8. One glasses screen: buses on top, trains below. New times every 30 seconds, new location every 2 minutes. Tap refreshes, double tap closes.
+- [x] 9. Phone page: "Nu in de buurt" with "Negeer", and "Genegeerd" with "Toon weer". Saved home and work are not erased.
+- [x] 10. Tests with fixed data.
+- [x] 11. Widget: the same rows for the last known location, with its age in the title.
+- [x] 12. Park the trip planner: off the glasses and the widget, backend and tests stay. See [trip-planner](../trip-planner/plan.md).
 - [ ] 13. Pull request; the owner merges; build the final app.
 
 ## Voice test
@@ -34,7 +34,11 @@ Takes 10 minutes. Select **Even Agent** in the Even app and install `g2-ov.ehpk`
 
 ## Different from the plan
 
-Nothing yet.
+- The search for stops also widens when everything close by is ignored. Otherwise a stop at 300 m would stay hidden behind an ignored one at 100 m.
+- Double tap does not stop the timers. The glasses first ask whether you want to close, and you can stay. They stop at the real exit.
+- One timer instead of two: every fourth refresh also asks for the location.
+- If the location cannot be refreshed, the old place stays and the screen shows `gps 16:20`.
+- The voice answer no longer says "Staat in je widget", because the widget does not show trips now.
 
 ## Open questions
 

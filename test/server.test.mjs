@@ -61,7 +61,7 @@ function setup(travel = 'bus') {
     if (!data.size) await call('/api/settings', { home: '51.4478,5.4857', work: 'Oisterwijk', travel, margin: 0 });
     return (await (await call('/v1/chat/completions', { model: 'openclaw', messages: [{ role: 'user', content: s }] }, key)).json()).choices[0].message.content;
   };
-  return { call, data, handle, at: (x) => { clock = new Date(x); }, ask, widget: async (key = KEY) => (await call('/api/widget', {}, key)).json() };
+  return { call, data, handle, at: (x) => { clock = new Date(x); }, ask, widget: async (key = KEY) => (await call('/api/widget', { view: 'trip' }, key)).json() };
 }
 test('trip uses NS times and tracks, not the planner', async () => {
   const s = setup(); const a = await s.ask('Ik wil naar Oisterwijk');

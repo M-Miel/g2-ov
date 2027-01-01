@@ -4,6 +4,8 @@ What was chosen, why, and what was not chosen. Newest first.
 
 | Decision | Why | Not chosen |
 |---|---|---|
+| `/api/widget` shows what is near; `{ view: 'trip' }` still gives the old trip widget (2027-01) | Its tests keep guarding the parked trip planner | Deleting the trip widget |
+| The phone page gets its list from the running glasses screen (2027-01) | One request for both, and they always show the same | A request of its own |
 | ICM folders around the code; the code itself did not move (2027-01) | `netlify.toml`, the pack script and the tests depend on the paths | Moving the code into stage folders |
 | The app screen is the main view, the widget is second (2027-01) | Only an opened app can read GPS, and Even AI opens features, not widgets | Widget only: its location would be old |
 | "Closest" is a straight line, and skips stops with nothing left to show (2027-01) | Simple and fast; a stop with only ignored lines is useless | Walking distance: more requests. Look again if a canal, railway or motorway gives wrong picks |

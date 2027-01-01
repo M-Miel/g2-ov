@@ -2,23 +2,23 @@
   "package_id": "nl.g2ov.widget",
   "edition": "202601",
   "name": "G2 OV",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "min_app_version": "2.5.0",
   "min_sdk_version": "0.0.16",
   "entrypoint": "index.html",
   "tagline": "Dutch trains and buses at a glance",
-  "description": "Shows the departures or trip you last asked for by voice.",
+  "description": "Shows live buses of the closest stop and live trains of the closest station.",
   "permissions": [
     {
       "name": "network",
-      "desc": "Gets your trip from your own backend.",
+      "desc": "Gets departures from your own backend.",
       "whitelist": [
         "https://YOUR-SITE.netlify.app"
       ]
     },
     {
       "name": "location",
-      "desc": "Uses where you are as the start of your trip."
+      "desc": "Finds the closest stop and station."
     }
   ],
   "supported_languages": [

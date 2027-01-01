@@ -5,7 +5,8 @@
 - 576x288 pixels. Text has one size, about 28 pixels per line.
 - At most 8 text containers. Exactly one must have `isEventCapture: 1`.
 - Every column is one text block. A line that wraps pushes the rows below it down and shows the wrong destination. Every line goes through `fit` from `lib/fit.mjs`.
-- The first page is made with `createStartUpPageContainer`, later ones with `rebuildPageContainer`. `textContainerUpgrade` changes one text.
+- The first page is made with `createStartUpPageContainer`, later ones with `rebuildPageContainer`. `textContainerUpgrade` changes one text without a flash.
+- `fit` also turns double spaces into one, so use a comma to separate things on a line.
 
 ## Input
 
