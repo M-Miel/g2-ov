@@ -1,16 +1,14 @@
 <!doctype html>
 <html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>G2 OV</title>
-<style>:root{color-scheme:light dark}body{font:17px/1.5 system-ui;margin:0;padding:24px;max-width:480px}label{display:block;margin:20px 0 6px;font-weight:600}small{display:block;margin-top:4px}input,button,select{font:inherit;width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #888}button{margin-top:24px;background:#137a43;color:#fff;border:0;font-weight:600}button:disabled{opacity:.6}#status{margin-top:16px;white-space:pre-line}</style></head>
+<style>:root{color-scheme:light dark}body{font:17px/1.5 system-ui;margin:0;padding:24px;max-width:480px}h2{font-size:20px;margin:32px 0 4px}p{margin:4px 0}label{display:block;margin:20px 0 6px;font-weight:600}small{display:block;margin-top:4px}input,button{font:inherit;box-sizing:border-box;border-radius:10px;border:1px solid #888}input{width:100%;padding:12px}#save{width:100%;padding:12px;margin-top:16px;background:#137a43;color:#fff;border:0;font-weight:600}button:disabled{opacity:.6}ul{list-style:none;margin:8px 0;padding:0}li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid #8884}li>:first-child{min-width:0;overflow-wrap:anywhere}li button{flex:none;min-height:44px;padding:0 14px;background:none;color:inherit}#status{margin-top:16px;white-space:pre-line}</style></head>
 <body><h1>G2 OV</h1>
+<section id="nearby" hidden>
+<h2>Nu in de buurt</h2><p id="note" role="status"></p><ul id="near"></ul>
+<h2>Genegeerd</h2><p id="none">Nog niets. Wat je negeert, zie je niet meer op je bril.</p><ul id="ignored"></ul>
+</section>
+<p id="status" role="status"></p>
 <form id="form">
 <label for="key">NS API-sleutel</label><input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required>
 <small>Gratis via apiportal.ns.nl, product Ns-App.</small>
-<label for="home">Thuis</label><input id="home" placeholder="Eindhoven, Centraal Station" autocomplete="off">
-<small>Je vertrekpunt als je locatie niet bekend is. Een halte in de buurt is priv&eacute;er dan je adres.</small>
-<label for="work">Werk of studie (mag leeg)</label><input id="work" placeholder="Oisterwijk" autocomplete="off">
-<label for="travel">Hoe reis je naar het station?</label><select id="travel"><option value="ask">Vraag het elke keer</option><option value="walk">Altijd lopen</option><option value="bike">Altijd met de fiets</option><option value="bus">Altijd met de bus</option></select>
-<label for="margin">Extra tijd (minuten)</label><input id="margin" type="number" inputmode="numeric" min="0" max="15" placeholder="3">
-<small>Zo sta je niet op het perron als de trein net wegrijdt. Voor de fiets komt er 3 minuten bij om hem weg te zetten.</small>
-<p id="gps">Locatie: nog niet bekend.</p>
 <button id="save">Opslaan en testen</button></form>
-<p id="status" role="status"></p><script src="settings.js"></script></body></html>
+<script src="settings.js"></script></body></html>

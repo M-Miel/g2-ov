@@ -11,4 +11,4 @@ const handle = createServer({
   store: { get: (name) => blobs().get(name, { type: 'json' }), set: (name, value) => blobs().setJSON(name, value) },
 });
 export default (request) => handle(request);
-export const config = { path: ['/v1/models', '/v1/chat/completions', '/api/widget', '/api/settings', '/api/start', '/api/go'] };
+export const config = { path: ['/v1/models', '/v1/chat/completions', '/api/widget', '/api/nearby', '/api/ignore', '/api/settings', '/api/start', '/api/go'] };

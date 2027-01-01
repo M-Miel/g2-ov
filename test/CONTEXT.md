@@ -5,6 +5,7 @@
 | File | Tests |
 |---|---|
 | `server.test.mjs` | Routes, trips, lists and widget, with copied NS and Transitous answers |
+| `nearby.test.mjs` | Closest stop and station, ignore list, new widget |
 | `glasses.test.mjs` | The glasses screen, against pretend glasses |
 | `notices.test.mjs` | Service notices |
 | `parse.test.mjs` | Spoken questions |
