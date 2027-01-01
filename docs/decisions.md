@@ -1,0 +1,21 @@
+# Decisions
+
+What was chosen, why, and what was not chosen. Newest first.
+
+| Decision | Why | Not chosen |
+|---|---|---|
+| ICM folders around the code; the code itself did not move (2027-01) | `netlify.toml`, the pack script and the tests depend on the paths | Moving the code into stage folders |
+| The app screen is the main view, the widget is second (2027-01) | Only an opened app can read GPS, and Even AI opens features, not widgets | Widget only: its location would be old |
+| "Closest" is a straight line, and skips stops with nothing left to show (2027-01) | Simple and fast; a stop with only ignored lines is useless | Walking distance: more requests. Look again if a canal, railway or motorway gives wrong picks |
+| The ignore list is on the server, edited on the phone (2027-01) | Glasses and widget follow the same list | Storage in the Even app: the server makes the widget |
+| The trip planner is parked, not deleted (2027-01) | The first version stays small and the work is not lost | Deleting it |
+| Trains from NS, other transport from Transitous | Train times from Transitous did not match the NS app | Transitous for everything |
+| The repository is public | Transitous allows only open-source, non-commercial projects | Private |
+| Everyone uses their own NS key, which is also the login | The backend needs no secrets | One shared key |
+
+## Tried and rejected
+
+- **A widget that finds your location.** Even's widget documentation shows no GPS access.
+- **G2 OV as the "Hey Even" agent for daily use.** Even's own commands then stop working, and the agent gets no location.
+- **OVapi for buses.** Could not be reached from any test environment.
+- **All stops within 300 m of a station.** It mixed in buses from 18 Septemberplein. Group by stop name.
