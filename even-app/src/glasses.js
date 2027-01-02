@@ -4,6 +4,7 @@ import {
 } from '@evenrealities/even_hub_sdk';
 import manifest from '../public/widget/manifest.json';
 import { alignRight } from '../../lib/fit.mjs';
+import { scramble } from './scramble.js';
 
 export const api = (path, body) => fetch(new URL(path, manifest.data.endpoint), {
   method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(15000),
@@ -12,9 +13,8 @@ export const api = (path, body) => fetch(new URL(path, manifest.data.endpoint), 
 export const TIMES_EVERY = 30000;
 const LOCATION_EVERY = 4; // every fourth refresh: 2 minutes
 const HALF = 146; // height of one half; a line is 27
-export const INTRO = 450; // the opening animation, in ms. It never makes you wait: your location is looked up meanwhile
-const STEPS = 5;
-const TRACK = 15; // characters across the box, 20 px each
+export const SCRAMBLE = 450; // the text scramble, in ms
+const STEP = 75; // time between two steps of it
 
 // Eight text blocks is the most the glasses allow, and exactly one may catch taps.
 const column = (id, name, x, y, width, height, tap = 0) => ({ containerID: id, containerName: name, xPosition: x, yPosition: y, width, height, isEventCapture: tap });
@@ -36,22 +36,63 @@ let shown = { layout: null, texts: [] };
 let turn = 0; // goes up with every start and exit, so a late answer cannot replace a newer screen
 let onEvent = null;
 
-/** Changes only the texts that are different, so the screen does not flash every 30 seconds. */
-async function draw(bridge, layout, texts) {
-  const blocks = LAYOUTS[layout].map((b, i) => ({ ...b, content: texts[i] || ' ' }));
-  const old = shown;
-  shown = { layout, texts: blocks.map((b) => b.content) };
-  if (created && old.layout === layout) {
-    let ok = true;
-    for (const [i, { containerID, containerName, content }] of blocks.entries()) {
-      if (content === old.texts[i]) continue;
-      ok = (await bridge.textContainerUpgrade(new TextContainerUpgrade({ containerID, containerName, contentOffset: 0, contentLength: old.texts[i].length, content }))) !== false && ok;
-    }
-    if (ok) return;
-  }
-  const page = { containerTotalNum: blocks.length, textObject: blocks.map((b) => new TextContainerProperty(b)) };
+let pace = 15; // how long the glasses take for one text, in ms; measured all the time
+
+/** Changes one text on the page. */
+async function put(bridge, i, content) {
+  const old = shown.texts[i];
+  if (content === old) return true;
+  const { containerID, containerName } = LAYOUTS[shown.layout][i];
+  shown.texts[i] = content;
+  const start = Date.now();
+  const ok = (await bridge.textContainerUpgrade(new TextContainerUpgrade({ containerID, containerName, contentOffset: 0, contentLength: old.length, content }))) !== false;
+  pace = (pace + Date.now() - start) / 2;
+  return ok;
+}
+
+/** Builds a whole page. This flashes, so it is only for a different layout. */
+async function build(bridge, layout, texts) {
+  shown = { layout, texts: [...texts] };
+  const textObject = LAYOUTS[layout].map((b, i) => new TextContainerProperty({ ...b, content: texts[i] }));
+  const page = { containerTotalNum: textObject.length, textObject };
   if (created) await bridge.rebuildPageContainer(new RebuildPageContainer(page));
   else created = (await bridge.createStartUpPageContainer(new CreateStartUpPageContainer(page))) === 0;
+}
+
+const filled = (layout, texts) => LAYOUTS[layout].map((_, i) => texts[i] || ' ');
+const onPage = (layout) => created && shown.layout === layout;
+
+/** Changes only the texts that are different, so the screen does not flash every 30 seconds. */
+async function draw(bridge, layout, texts) {
+  const goal = filled(layout, texts);
+  if (onPage(layout)) {
+    let ok = true;
+    for (const [i, content] of goal.entries()) ok = (await put(bridge, i, content)) && ok;
+    if (ok) return;
+  }
+  await build(bridge, layout, goal);
+}
+
+/**
+ * Draws the board with a text scramble. It goes by the clock and keeps time free for the real texts,
+ * so slow glasses show fewer steps, or none, instead of taking longer. cut() ends it early.
+ */
+async function reveal(bridge, texts, cut) {
+  const goal = filled('board', texts);
+  const fresh = !onPage('board');
+  const before = fresh ? goal.map(() => '') : [...shown.texts];
+  const at = (i, p) => scramble(goal[i], before[i], p);
+  if (fresh) await build(bridge, 'board', goal.map((_, i) => at(i, 0)));
+  const start = Date.now();
+  const spent = () => Date.now() - start;
+  const waiting = () => goal.filter((text, i) => text !== shown.texts[i]).length;
+  const late = () => cut() || spent() + (waiting() + 1) * pace >= SCRAMBLE;
+  for (let step = fresh ? 1 : 0; waiting() && !late(); step += 1) {
+    const pause = step * STEP - spent();
+    if (pause > 0) await new Promise((r) => { setTimeout(r, pause); });
+    for (let i = 0; i < goal.length && !late(); i += 1) await put(bridge, i, at(i, spent() / SCRAMBLE));
+  }
+  if (!cut()) await draw(bridge, 'board', goal);
 }
 
 async function ask(path, body) {
@@ -70,27 +111,7 @@ function texts({ clock, bus, train }, { old, gps }) {
   return [...half(bus, `${old ? 'OUD ' : ''}${clock}`), ...half(train, gps ? `gps ${gps}` : ' ')];
 }
 
-const opening = (bus, train) => [`${PAD}Bus`, ' ', bus, ' ', `${PAD}Trein`, ' ', train, ' '];
-
-/**
- * The opening: a bus and a train drive through their boxes. Only texts change, because a new page flashes.
- * It goes by the clock and not by frames, so slow glasses skip steps instead of taking longer.
- */
-async function intro(bridge, left) {
-  const arrive = 1 - 1 / STEPS; // the last step that is drawn: there the track is full
-  const at = (p) => { const s = `\n${'━'.repeat(Math.round(Math.min(1, p / arrive) * (TRACK - 1)))}▶`; return opening(s, s); };
-  await draw(bridge, 'board', at(0));
-  const start = Date.now();
-  for (let now = 0; !left();) {
-    const next = (Math.floor((now / INTRO) * STEPS) + 1) * (INTRO / STEPS);
-    await new Promise((r) => { setTimeout(r, next - now); });
-    now = Date.now() - start;
-    if (now >= INTRO || left()) break;
-    await draw(bridge, 'board', at(now / INTRO));
-    now = Date.now() - start;
-  }
-  if (!left()) await draw(bridge, 'board', opening('Locatie zoeken...', ' '));
-}
+const OPENING = [`${PAD}Bus`, ' ', 'Locatie zoeken...', ' ', `${PAD}Trein`];
 
 /**
  * Starts the screen and keeps it up to date until the app closes.
@@ -102,11 +123,13 @@ export async function startNearby(bridge, key, onData = () => {}) {
   const id = turn;
   const left = () => id !== turn;
   let pos = null; let gps = ''; let last = null; let round = 0; let busy = null; let timer = null;
-  let opened = null; // the opening animation; nothing else draws until it is done
+  let opened = null; // the opening; nothing else draws until it is done
+  let ready = false; // there is something to show, so the opening must not keep it waiting
   const stop = () => { clearInterval(timer); if (!left()) turn += 1; };
 
   const fail = async (message) => {
     onData({ error: message });
+    ready = true;
     await opened;
     if (left()) return;
     if (last) await draw(bridge, 'board', texts(last, { old: true, gps }));
@@ -125,9 +148,10 @@ export async function startNearby(bridge, key, onData = () => {}) {
       if (left()) return;
       last = data;
       onData({ data });
+      ready = true;
       await opened;
       if (left()) return;
-      await draw(bridge, 'board', texts(data, { old: false, gps }));
+      await reveal(bridge, texts(data, { old: false, gps }), left);
     } catch (e) { if (!left()) await fail(e.message); }
   }
   // One refresh at a time. Asked again meanwhile: run once more afterwards, because the ignore list may have changed.
@@ -152,7 +176,7 @@ export async function startNearby(bridge, key, onData = () => {}) {
   };
   if (!key) { await draw(bridge, 'message', ['Open G2 OV op je telefoon en vul je NS-sleutel in.']); return { refresh: async () => {} }; }
 
-  opened = created ? draw(bridge, 'board', opening('Locatie zoeken...', ' ')) : intro(bridge, left);
+  opened = reveal(bridge, OPENING, () => ready || left());
   opened.catch(() => {}); // load() waits for it too and reports the problem
   timer = setInterval(() => {
     if (left()) { clearInterval(timer); return; }

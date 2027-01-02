@@ -3,6 +3,7 @@
 | File | Job |
 |---|---|
 | `src/glasses.js` | The screen on the glasses |
+| `src/scramble.js` | The text scramble |
 | `src/settings.js` | The page on the phone; starts the glasses screen |
 | `public/index.html` | The phone page itself |
 | `public/widget/` | Dashboard widget: layout and where its data comes from |
