@@ -87,7 +87,8 @@ test('widget layout: inside the screen, no overlap, within limits, every box has
     all.forEach((a, i) => {
       const n = a.containerName;
       assert.ok(a.xPosition + a.width <= screen && a.yPosition + a.height <= 288, n);
-      for (const b of all.slice(i + 1)) {
+      // A card (with a border) lies behind the texts on purpose; texts themselves stay apart.
+      for (const b of all.slice(i + 1).filter((x) => !x.borderWidth && !a.borderWidth)) {
         const apart = a.xPosition + a.width <= b.xPosition || b.xPosition + b.width <= a.xPosition
           || a.yPosition + a.height <= b.yPosition || b.yPosition + b.height <= a.yPosition;
         assert.ok(apart, `${name}: ${n} over ${b.containerName}`);

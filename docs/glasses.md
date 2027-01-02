@@ -2,9 +2,12 @@
 
 ## Screen
 
-- 576x288 pixels. Text has one size, about 28 pixels per line.
+- 576x288 pixels. Text has one size, 27 pixels per line. Columns of the old trip widget count 28.
 - At most 8 text containers. Exactly one must have `isEventCapture: 1`.
 - Every column is one text block. A line that wraps pushes the rows below it down and shows the wrong destination. Every line goes through `fit` from `lib/fit.mjs`.
+- A box is the border of a text container, with one radius for all four corners. Inside it, subtract 2 pixels per side: a block that is 1 pixel too low gets a scroll bar.
+- Containers may overlap and are see-through. Text cannot be aligned or padded, so spaces do that: `alignRight` in `lib/fit.mjs`.
+- Animate by changing texts only. A rebuilt page flashes. Go by the clock, not by frames, because the speed of the glasses is not known.
 - The first page is made with `createStartUpPageContainer`, later ones with `rebuildPageContainer`. `textContainerUpgrade` changes one text without a flash.
 - `fit` also turns double spaces into one, so use a comma to separate things on a line.
 

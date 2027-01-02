@@ -14,10 +14,10 @@
  },
  "data": {
   "interval": 60,
-  "endpoint": "https://YOUR-SITE.netlify.app/api/widget",
+  "endpoint": "https://YOUR-SITE.netlify.app/api/cards",
   "request": {
    "method": "POST",
-   "url": "https://YOUR-SITE.netlify.app/api/widget",
+   "url": "https://YOUR-SITE.netlify.app/api/cards",
    "body": {
     "key": {
      "from": "config.nsKey"
@@ -25,108 +25,93 @@
    }
   },
   "responseMap": {
-   "title": "$.title",
-   "clock": "$.clock",
-   "hero": "$.hero",
-   "trackLabel": "$.trackLabel",
-   "times": "$.times",
-   "names": "$.names",
-   "statuses": "$.statuses",
-   "tracks": "$.tracks",
-   "big1": "$.big1",
-   "big2": "$.big2",
-   "bigTrack": "$.bigTrack",
-   "titleLong": "$.titleLong",
-   "timesLong": "$.timesLong",
-   "linesLong": "$.linesLong",
-   "namesLong": "$.namesLong",
-   "statusesLong": "$.statusesLong",
-   "tracksLong": "$.tracksLong",
-   "foot": "$.foot",
-   "notice": "$.notice"
+   "cardBusTitle": "$.cardBusTitle",
+   "cardBusTimes": "$.cardBusTimes",
+   "cardBusNames": "$.cardBusNames",
+   "cardBusInfo": "$.cardBusInfo",
+   "cardTrainTitle": "$.cardTrainTitle",
+   "cardTrainTimes": "$.cardTrainTimes",
+   "cardTrainNames": "$.cardTrainNames",
+   "cardTrainInfo": "$.cardTrainInfo",
+   "wideBusTitle": "$.wideBusTitle",
+   "wideBusTimes": "$.wideBusTimes",
+   "wideBusNames": "$.wideBusNames",
+   "wideBusInfo": "$.wideBusInfo",
+   "wideTrainTitle": "$.wideTrainTitle",
+   "wideTrainTimes": "$.wideTrainTimes",
+   "wideTrainNames": "$.wideTrainNames",
+   "wideTrainInfo": "$.wideTrainInfo"
   }
  },
  "defaultData": {
   "config": {},
   "response": {
-   "title": "G2 OV",
-   "titleLong": "G2 OV",
-   "hero": " ",
-   "big1": "iVBORw0KGgoAAAANSUhEUgAAAGQAAAA8CAAAAAC1VEASAAAAHUlEQVR4nO3BMQEAAADCoPVPbQwfoAAAAAAAgKcBF6wAAWJGTYEAAAAASUVORK5CYII=",
-   "big2": "iVBORw0KGgoAAAANSUhEUgAAAGQAAAA8CAAAAAC1VEASAAAAHUlEQVR4nO3BMQEAAADCoPVPbQwfoAAAAAAAgKcBF6wAAWJGTYEAAAAASUVORK5CYII=",
-   "bigTrack": "iVBORw0KGgoAAAANSUhEUgAAAGQAAAA8CAAAAAC1VEASAAAAHUlEQVR4nO3BMQEAAADCoPVPbQwfoAAAAAAAgKcBF6wAAWJGTYEAAAAASUVORK5CYII=",
-   "trackLabel": " ",
-   "clock": " ",
-   "times": " ",
-   "statuses": " ",
-   "tracks": " ",
-   "timesLong": " ",
-   "linesLong": " ",
-   "statusesLong": " ",
-   "tracksLong": " ",
-   "names": "Open G2 OV",
-   "namesLong": "Open G2 OV",
-   "foot": " ",
-   "notice": " "
+   "cardBusTitle": "  Bus",
+   "cardBusTimes": " ",
+   "cardBusNames": "Open G2 OV",
+   "cardBusInfo": " ",
+   "cardTrainTitle": "  Trein",
+   "cardTrainTimes": " ",
+   "cardTrainNames": " ",
+   "cardTrainInfo": " ",
+   "wideBusTitle": "  Bus",
+   "wideBusTimes": " ",
+   "wideBusNames": "Open G2 OV",
+   "wideBusInfo": " ",
+   "wideTrainTitle": "  Trein",
+   "wideTrainTimes": " ",
+   "wideTrainNames": " ",
+   "wideTrainInfo": " "
   }
  },
  "bindings": {
-  "title": {
-   "from": "data.title"
+  "cardBusTitle": {
+   "from": "data.cardBusTitle"
   },
-  "clock": {
-   "from": "data.clock"
+  "cardBusTimes": {
+   "from": "data.cardBusTimes"
   },
-  "hero": {
-   "from": "data.hero"
+  "cardBusNames": {
+   "from": "data.cardBusNames"
   },
-  "trackLabel": {
-   "from": "data.trackLabel"
+  "cardBusInfo": {
+   "from": "data.cardBusInfo"
   },
-  "times": {
-   "from": "data.times"
+  "cardTrainTitle": {
+   "from": "data.cardTrainTitle"
   },
-  "names": {
-   "from": "data.names"
+  "cardTrainTimes": {
+   "from": "data.cardTrainTimes"
   },
-  "statuses": {
-   "from": "data.statuses"
+  "cardTrainNames": {
+   "from": "data.cardTrainNames"
   },
-  "tracks": {
-   "from": "data.tracks"
+  "cardTrainInfo": {
+   "from": "data.cardTrainInfo"
   },
-  "big1": {
-   "from": "data.big1"
+  "wideBusTitle": {
+   "from": "data.wideBusTitle"
   },
-  "big2": {
-   "from": "data.big2"
+  "wideBusTimes": {
+   "from": "data.wideBusTimes"
   },
-  "bigTrack": {
-   "from": "data.bigTrack"
+  "wideBusNames": {
+   "from": "data.wideBusNames"
   },
-  "titleLong": {
-   "from": "data.titleLong"
+  "wideBusInfo": {
+   "from": "data.wideBusInfo"
   },
-  "timesLong": {
-   "from": "data.timesLong"
+  "wideTrainTitle": {
+   "from": "data.wideTrainTitle"
   },
-  "linesLong": {
-   "from": "data.linesLong"
+  "wideTrainTimes": {
+   "from": "data.wideTrainTimes"
   },
-  "namesLong": {
-   "from": "data.namesLong"
+  "wideTrainNames": {
+   "from": "data.wideTrainNames"
   },
-  "statusesLong": {
-   "from": "data.statusesLong"
-  },
-  "tracksLong": {
-   "from": "data.tracksLong"
-  },
-  "foot": {
-   "from": "data.foot"
-  },
-  "notice": {
-   "from": "data.notice"
+  "wideTrainInfo": {
+   "from": "data.wideTrainInfo"
   }
  }
 }

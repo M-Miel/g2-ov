@@ -4,6 +4,9 @@ What was chosen, why, and what was not chosen. Newest first.
 
 | Decision | Why | Not chosen |
 |---|---|---|
+| The new widget has its own route, `/api/cards` (2027-01) | The installed 1.3.0 keeps working after a merge. `/api/widget` can lose its nearby view once nobody uses 1.3.0 | Changing `/api/widget` |
+| New text settles with a scramble of at most 0.45 seconds; on a refresh only in lines that changed (2027-01) | The owner's choice. It shows what is new without moving the rest | An arrow driving through the boxes: built, and rejected by the owner |
+| The widget does not animate (2027-01) | Even refreshes it at most once a minute with fixed text, runs no code in it, and shows only the first frame of a GIF | - |
 | `/api/widget` shows what is near; `{ view: 'trip' }` still gives the old trip widget (2027-01) | Its tests keep guarding the parked trip planner | Deleting the trip widget |
 | The phone page gets its list from the running glasses screen (2027-01) | One request for both, and they always show the same | A request of its own |
 | ICM folders around the code; the code itself did not move (2027-01) | `netlify.toml`, the pack script and the tests depend on the paths | Moving the code into stage folders |

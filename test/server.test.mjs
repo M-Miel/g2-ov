@@ -116,7 +116,7 @@ test('NS down: a new user is told so, a known user gets in', async () => {
 });
 test('NS key never goes to Transitous', () => { assert.ok(seen.filter((x) => x.u.hostname.includes('transitous')).every((x) => !JSON.stringify(x.headers).includes('Ocp') && x.headers['User-Agent'].includes('g2-ov'))); });
 test('no widget text can wrap, so rows stay in line', async () => {
-  const layout = JSON.parse(readFileSync(new URL('../even-app/public/widget/layout.json', import.meta.url)));
+  const layout = JSON.parse(readFileSync(new URL('../work/trip-planner/widget-layout.json', import.meta.url)));
   for (const q of ['bussen vanaf Eindhoven Centraal', 'show me the trains leaving Eindhoven', 'Ik wil naar Oisterwijk', 'I want to go to Oisterwijk', 'laat treinen en bussen zien vanaf Eindhoven']) {
     const s = setup(); await s.ask(q); const w = await s.widget();
     for (const [first, ...keys] of [['times', 'names', 'statuses', 'tracks'], ['timesLong', 'linesLong', 'namesLong', 'statusesLong', 'tracksLong']]) {
@@ -191,7 +191,7 @@ test('notices: only relevant ones, in the voice answer and both widget views', a
   assert.equal(w.notice, 'Let op IC: rijdt minder vaak');
   assert.match(w.foot, /^Tussen Eindhoven/);
   assert.equal(w.titleLong, 'Ga weg om 08:01, aankomst 08:45');
-  const layout = JSON.parse(readFileSync(new URL('../even-app/public/widget/layout.json', import.meta.url)));
+  const layout = JSON.parse(readFileSync(new URL('../work/trip-planner/widget-layout.json', import.meta.url)));
   for (const v of [layout.card, layout.expanded]) for (const c of v.textObject) {
     const lines = w[c.containerName].split('\n');
     assert.ok(lines.length * 28 <= c.height, `${c.containerName}: too many lines`);

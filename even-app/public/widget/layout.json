@@ -1,104 +1,92 @@
 {
  "card": {
-  "containerTotalNum": 11,
+  "containerTotalNum": 8,
   "textObject": [
    {
     "containerID": 1,
-    "containerName": "title",
-    "xPosition": 16,
-    "yPosition": 6,
-    "width": 196,
-    "height": 28,
-    "content": "G2 OV"
+    "containerName": "cardBusTitle",
+    "xPosition": 0,
+    "yPosition": 0,
+    "width": 226,
+    "height": 31,
+    "content": "  Bus",
+    "borderWidth": 2,
+    "borderColor": 8,
+    "borderRadius": 6,
+    "textColor": 2
+   },
+   {
+    "containerID": 2,
+    "containerName": "cardBusTimes",
+    "xPosition": 0,
+    "yPosition": 29,
+    "width": 352,
+    "height": 113,
+    "content": " ",
+    "borderWidth": 2,
+    "borderColor": 8,
+    "borderRadius": 6
    },
    {
     "containerID": 3,
-    "containerName": "hero",
-    "xPosition": 16,
-    "yPosition": 98,
-    "width": 320,
-    "height": 28,
-    "content": ""
-   },
-   {
-    "containerID": 4,
-    "containerName": "trackLabel",
-    "xPosition": 212,
-    "yPosition": 6,
-    "width": 140,
-    "height": 28,
-    "content": ""
-   },
-   {
-    "containerID": 5,
-    "containerName": "times",
-    "xPosition": 16,
-    "yPosition": 142,
-    "width": 62,
-    "height": 84,
-    "content": ""
-   },
-   {
-    "containerID": 6,
-    "containerName": "names",
-    "xPosition": 84,
-    "yPosition": 142,
-    "width": 150,
-    "height": 84,
+    "containerName": "cardBusNames",
+    "xPosition": 82,
+    "yPosition": 31,
+    "width": 156,
+    "height": 108,
     "content": "Open G2 OV"
    },
    {
+    "containerID": 4,
+    "containerName": "cardBusInfo",
+    "xPosition": 240,
+    "yPosition": 4,
+    "width": 112,
+    "height": 135,
+    "content": " "
+   },
+   {
+    "containerID": 5,
+    "containerName": "cardTrainTitle",
+    "xPosition": 0,
+    "yPosition": 146,
+    "width": 226,
+    "height": 31,
+    "content": "  Trein",
+    "borderWidth": 2,
+    "borderColor": 8,
+    "borderRadius": 6,
+    "textColor": 2
+   },
+   {
+    "containerID": 6,
+    "containerName": "cardTrainTimes",
+    "xPosition": 0,
+    "yPosition": 175,
+    "width": 352,
+    "height": 113,
+    "content": " ",
+    "borderWidth": 2,
+    "borderColor": 8,
+    "borderRadius": 6
+   },
+   {
     "containerID": 7,
-    "containerName": "statuses",
-    "xPosition": 236,
-    "yPosition": 142,
-    "width": 78,
-    "height": 84,
-    "content": ""
+    "containerName": "cardTrainNames",
+    "xPosition": 82,
+    "yPosition": 177,
+    "width": 156,
+    "height": 108,
+    "content": " "
    },
    {
     "containerID": 8,
-    "containerName": "tracks",
-    "xPosition": 314,
-    "yPosition": 142,
-    "width": 36,
-    "height": 84,
-    "content": ""
-   },
-   {
-    "containerID": 9,
-    "containerName": "notice",
-    "xPosition": 16,
-    "yPosition": 226,
-    "width": 334,
-    "height": 56,
-    "content": ""
-   }
-  ],
-  "imageObject": [
-   {
-    "containerID": 10,
-    "containerName": "big1",
-    "xPosition": 14,
-    "yPosition": 36,
-    "width": 100,
-    "height": 60
-   },
-   {
-    "containerID": 11,
-    "containerName": "big2",
-    "xPosition": 114,
-    "yPosition": 36,
-    "width": 100,
-    "height": 60
-   },
-   {
-    "containerID": 12,
-    "containerName": "bigTrack",
-    "xPosition": 244,
-    "yPosition": 36,
-    "width": 100,
-    "height": 60
+    "containerName": "cardTrainInfo",
+    "xPosition": 240,
+    "yPosition": 150,
+    "width": 112,
+    "height": 135,
+    "content": " "
    }
   ]
  },
@@ -107,75 +95,89 @@
   "textObject": [
    {
     "containerID": 1,
-    "containerName": "titleLong",
-    "xPosition": 16,
-    "yPosition": 6,
-    "width": 404,
-    "height": 28,
-    "content": "G2 OV"
+    "containerName": "wideBusTitle",
+    "xPosition": 0,
+    "yPosition": 0,
+    "width": 300,
+    "height": 31,
+    "content": "  Bus",
+    "borderWidth": 2,
+    "borderColor": 8,
+    "borderRadius": 6,
+    "textColor": 2
    },
    {
     "containerID": 2,
-    "containerName": "clock",
-    "xPosition": 504,
-    "yPosition": 6,
-    "width": 62,
-    "height": 28,
-    "content": ""
+    "containerName": "wideBusTimes",
+    "xPosition": 0,
+    "yPosition": 29,
+    "width": 576,
+    "height": 113,
+    "content": " ",
+    "borderWidth": 2,
+    "borderColor": 8,
+    "borderRadius": 6
    },
    {
     "containerID": 3,
-    "containerName": "timesLong",
-    "xPosition": 16,
-    "yPosition": 36,
-    "width": 62,
-    "height": 196,
-    "content": ""
-   },
-   {
-    "containerID": 4,
-    "containerName": "linesLong",
-    "xPosition": 88,
-    "yPosition": 36,
-    "width": 50,
-    "height": 196,
-    "content": ""
-   },
-   {
-    "containerID": 5,
-    "containerName": "namesLong",
-    "xPosition": 144,
-    "yPosition": 36,
-    "width": 278,
-    "height": 196,
+    "containerName": "wideBusNames",
+    "xPosition": 82,
+    "yPosition": 31,
+    "width": 320,
+    "height": 108,
     "content": "Open G2 OV"
    },
    {
+    "containerID": 4,
+    "containerName": "wideBusInfo",
+    "xPosition": 404,
+    "yPosition": 4,
+    "width": 172,
+    "height": 135,
+    "content": " "
+   },
+   {
+    "containerID": 5,
+    "containerName": "wideTrainTitle",
+    "xPosition": 0,
+    "yPosition": 146,
+    "width": 300,
+    "height": 31,
+    "content": "  Trein",
+    "borderWidth": 2,
+    "borderColor": 8,
+    "borderRadius": 6,
+    "textColor": 2
+   },
+   {
     "containerID": 6,
-    "containerName": "statusesLong",
-    "xPosition": 432,
-    "yPosition": 36,
-    "width": 80,
-    "height": 196,
-    "content": ""
+    "containerName": "wideTrainTimes",
+    "xPosition": 0,
+    "yPosition": 175,
+    "width": 576,
+    "height": 113,
+    "content": " ",
+    "borderWidth": 2,
+    "borderColor": 8,
+    "borderRadius": 6
    },
    {
     "containerID": 7,
-    "containerName": "tracksLong",
-    "xPosition": 522,
-    "yPosition": 36,
-    "width": 46,
-    "height": 196,
-    "content": ""
+    "containerName": "wideTrainNames",
+    "xPosition": 82,
+    "yPosition": 177,
+    "width": 320,
+    "height": 108,
+    "content": " "
    },
    {
     "containerID": 8,
-    "containerName": "foot",
-    "xPosition": 16,
-    "yPosition": 232,
-    "width": 544,
-    "height": 56,
-    "content": ""
+    "containerName": "wideTrainInfo",
+    "xPosition": 404,
+    "yPosition": 150,
+    "width": 172,
+    "height": 135,
+    "content": " "
    }
   ]
  }
