@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createSources } from '../lib/sources.mjs';
 import { createServer } from '../lib/server.mjs';
-import { COLUMNS, nearby } from '../lib/nearby.mjs';
-import { width } from '../lib/fit.mjs';
+import { CARD, COLUMNS, nearby } from '../lib/nearby.mjs';
+import { alignRight, width } from '../lib/fit.mjs';
 
 const now = new Date('2026-12-30T15:20:00Z'); // 16:20 in the Netherlands
 const HERE = { lat: 51.44, lon: 5.48 };
@@ -101,7 +101,7 @@ test('show again, no doubles, and nonsense is refused', async () => {
 test('one source down: the other is shown and the problem is named', async () => {
   let s = setup(); down.ov = true; let a = await s.near();
   assert.match(a.bus.names.join(' '), /transitous/); assert.deepEqual(a.train.names, ['SPR Weert']);
-  assert.equal((await s.call('/api/widget')).title, 'Geen busdata');
+  assert.equal((await s.call('/api/widget')).title, 'Geen busdata'); assert.match((await s.call('/api/cards')).wideBusNames, /transitous/);
   s = setup(); down.ns = true; a = await s.near();
   assert.match(a.train.names.join(' '), /ns\.nl/); assert.equal(a.bus.names.length, 2);
   down.ov = true; s.at(1); a = await s.near({ lat: 51.45 }); assert.equal(a.status, 502); assert.match(a.message, /transitous/);
@@ -141,15 +141,40 @@ test('no column wraps, on the glasses and on the widget', async () => {
     for (const c of ['times', 'names', 'info']) { assert.equal(half[c].length, 4); for (const l of half[c]) assert.ok(width(l) <= COLUMNS[c], l); }
   }
   assert.match(a.train.info[0], /10-11a!$/, 'the track is never cut off');
-  const w = await s.call('/api/widget'); const layout = JSON.parse(readFileSync(new URL('../even-app/public/widget/layout.json', import.meta.url)));
+  const w = await s.call('/api/widget'); const layout = JSON.parse(readFileSync(new URL('../work/trip-planner/widget-layout.json', import.meta.url)));
   for (const v of [layout.card, layout.expanded]) for (const c of v.textObject) {
     const lines = w[c.containerName].split('\n'); assert.ok(lines.length * 28 <= c.height, c.containerName);
     for (const l of lines) assert.ok(width(l) <= c.width, `${c.containerName}: ${l}`);
   }
 });
+test('new widget: two cards like the app, with the clock and the age of the place', async () => {
+  const s = setup(); assert.equal((await s.call('/api/cards')).cardBusNames, 'Open G2 OV');
+  await s.near(); let w = await s.call('/api/cards');
+  assert.equal(w.cardBusTitle, '  Kerk, 90 m'); assert.equal(w.cardBusTimes, '  16:22\n  16:25'); assert.match(w.cardBusInfo, /^ +16:20\nop tijd, B\n\+3$/);
+  assert.match(w.wideBusInfo, /perron B/); assert.doesNotMatch(w.cardTrainInfo, /gps/);
+  s.at(10); w = await s.call('/api/cards'); assert.match(w.cardBusInfo, /^ +16:30/); assert.match(w.cardTrainInfo, /^ +gps 16:20/);
+  s.at(24 * 60); assert.match((await s.call('/api/cards')).wideTrainInfo, /^ +gps 30-12/);
+});
+test('new widget: no line wraps and no card gets a scroll bar', async () => {
+  const s = setup(); const long = 'Sint-Michielsgestel via Den Dungen en Ziekenhuis WWWWWW';
+  stops = [1, 2, 3, 4].map((i) => bus(`Eindhoven, ${long}`, 90, `31${i}`, long, i, { late: 15, track: 'AB12' }));
+  trains.EHS = [1, 2, 3, 4].map((i) => train('IC', long, i, { track: '11a', was: '3' }));
+  await s.near(); const layout = JSON.parse(readFileSync(new URL('../even-app/public/widget/layout.json', import.meta.url)));
+  for (const at of [0, 30]) {
+    s.at(at); const w = await s.call('/api/cards');
+    for (const v of [layout.card, layout.expanded]) for (const c of v.textObject) {
+      assert.ok(c.content.length <= 32 && Buffer.byteLength(w[c.containerName]) <= 512);
+      const lines = w[c.containerName].split('\n'); const edge = 2 * (c.borderWidth ?? 0);
+      assert.ok(lines.length * 27 <= c.height - edge, c.containerName);
+      for (const l of lines) if (!/^ {3}/.test(l)) assert.ok(width(l) <= c.width - edge, `${c.containerName}: ${l}`);
+    }
+  }
+  assert.ok(CARD.info < 112); assert.equal(alignRight('19:31', 172).trimStart(), '19:31');
+});
 test('a destination that is too long loses its route, not half a word', async () => {
   const s = setup(); stops = [bus('Eindhoven, Kerk', 90, '401', 'Eindhoven Airport via Strijp-S', 3), bus('Eindhoven, Kerk', 90, '8', 'Acht via Best', 4)];
   assert.deepEqual((await s.near()).bus.names, ['401 Eindhoven Airport', '8 Acht via Best']);
+  assert.equal((await s.call('/api/cards')).cardBusNames, '401 Airport\n8 Acht via Best', 'the small widget also drops the town you are in');
 });
 test('the choice itself needs no network', () => {
   const row = { kind: 'bus', line: '1', name: 'A', actual: now, planned: now };

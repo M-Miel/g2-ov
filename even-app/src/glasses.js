@@ -3,6 +3,7 @@ import {
   CreateStartUpPageContainer, RebuildPageContainer, TextContainerProperty, TextContainerUpgrade, OsEventTypeList,
 } from '@evenrealities/even_hub_sdk';
 import manifest from '../public/widget/manifest.json';
+import { alignRight } from '../../lib/fit.mjs';
 
 export const api = (path, body) => fetch(new URL(path, manifest.data.endpoint), {
   method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(15000),
@@ -10,16 +11,23 @@ export const api = (path, body) => fetch(new URL(path, manifest.data.endpoint), 
 
 export const TIMES_EVERY = 30000;
 const LOCATION_EVERY = 4; // every fourth refresh: 2 minutes
-const HALF = 144; // height of one half; a line is 28
+const HALF = 146; // height of one half; a line is 27
+export const INTRO = 450; // the opening animation, in ms. It never makes you wait: your location is looked up meanwhile
+const STEPS = 5;
+const TRACK = 15; // characters across the box, 20 px each
 
 // Eight text blocks is the most the glasses allow, and exactly one may catch taps.
 const column = (id, name, x, y, width, height, tap = 0) => ({ containerID: id, containerName: name, xPosition: x, yPosition: y, width, height, isEventCapture: tap });
+const CARD = { borderWidth: 2, borderColor: 8, borderRadius: 6 };
+// A card with the stop, on top of a card with the departures. The block with times is the lower card itself,
+// because a separate box would be a ninth block. That is why titles and times start with spaces.
 const halfBlocks = (id, name, y, tap) => [
-  column(id, `${name}Title`, 8, y, 386, 28, tap), column(id + 1, `${name}Times`, 8, y + 28, 62, 112),
-  column(id + 2, `${name}Names`, 76, y + 28, 320, 112), column(id + 3, `${name}Info`, 400, y, 168, 140), // starts at the title line: the clock is its first line
+  { ...column(id, `${name}Title`, 0, y, 300, 31, tap), ...CARD, textColor: 2 }, { ...column(id + 1, `${name}Times`, 0, y + 29, 576, 113), ...CARD },
+  column(id + 2, `${name}Names`, 82, y + 31, 320, 108), column(id + 3, `${name}Info`, 404, y + 4, 172, 135), // starts beside the title: the clock is its first line
 ];
+const PAD = '  ';
 export const LAYOUTS = {
-  board: [...halfBlocks(1, 'bus', 2, 1), ...halfBlocks(5, 'train', 2 + HALF, 0)],
+  board: [...halfBlocks(1, 'bus', 0, 1), ...halfBlocks(5, 'train', HALF, 0)],
   message: [column(1, 'message', 8, 4, 560, 276, 1)],
 };
 
@@ -57,8 +65,31 @@ async function ask(path, body) {
 /** Column texts of a board. `old` marks times that could not be refreshed, `gps` a place that could not. */
 function texts({ clock, bus, train }, { old, gps }) {
   const lines = (a) => a.join('\n');
-  const head = `${old ? 'OUD' : 'nu'} ${clock}${gps ? `, gps ${gps}` : ''}`;
-  return [bus.title, lines(bus.times), lines(bus.names), lines([head, ...bus.info]), train.title, lines(train.times), lines(train.names), lines([' ', ...train.info])];
+  const corner = (s) => alignRight(s, 172);
+  const half = (x, top) => [PAD + x.title, lines(x.times.map((s) => PAD + s)), lines(x.names), lines([corner(top), ...x.info])];
+  return [...half(bus, `${old ? 'OUD ' : ''}${clock}`), ...half(train, gps ? `gps ${gps}` : ' ')];
+}
+
+const opening = (bus, train) => [`${PAD}Bus`, ' ', bus, ' ', `${PAD}Trein`, ' ', train, ' '];
+
+/**
+ * The opening: a bus and a train drive through their boxes. Only texts change, because a new page flashes.
+ * It goes by the clock and not by frames, so slow glasses skip steps instead of taking longer.
+ */
+async function intro(bridge, left) {
+  const arrive = 1 - 1 / STEPS; // the last step that is drawn: there the track is full
+  const at = (p) => { const s = `\n${'━'.repeat(Math.round(Math.min(1, p / arrive) * (TRACK - 1)))}▶`; return opening(s, s); };
+  await draw(bridge, 'board', at(0));
+  const start = Date.now();
+  for (let now = 0; !left();) {
+    const next = (Math.floor((now / INTRO) * STEPS) + 1) * (INTRO / STEPS);
+    await new Promise((r) => { setTimeout(r, next - now); });
+    now = Date.now() - start;
+    if (now >= INTRO || left()) break;
+    await draw(bridge, 'board', at(now / INTRO));
+    now = Date.now() - start;
+  }
+  if (!left()) await draw(bridge, 'board', opening('Locatie zoeken...', ' '));
 }
 
 /**
@@ -71,10 +102,13 @@ export async function startNearby(bridge, key, onData = () => {}) {
   const id = turn;
   const left = () => id !== turn;
   let pos = null; let gps = ''; let last = null; let round = 0; let busy = null; let timer = null;
+  let opened = null; // the opening animation; nothing else draws until it is done
   const stop = () => { clearInterval(timer); if (!left()) turn += 1; };
 
   const fail = async (message) => {
     onData({ error: message });
+    await opened;
+    if (left()) return;
     if (last) await draw(bridge, 'board', texts(last, { old: true, gps }));
     else await draw(bridge, 'message', [`${message}\n\nTik om het opnieuw te proberen.`]);
   };
@@ -91,6 +125,8 @@ export async function startNearby(bridge, key, onData = () => {}) {
       if (left()) return;
       last = data;
       onData({ data });
+      await opened;
+      if (left()) return;
       await draw(bridge, 'board', texts(data, { old: false, gps }));
     } catch (e) { if (!left()) await fail(e.message); }
   }
@@ -116,7 +152,8 @@ export async function startNearby(bridge, key, onData = () => {}) {
   };
   if (!key) { await draw(bridge, 'message', ['Open G2 OV op je telefoon en vul je NS-sleutel in.']); return { refresh: async () => {} }; }
 
-  await draw(bridge, 'message', ['Locatie zoeken...']);
+  opened = created ? draw(bridge, 'board', opening('Locatie zoeken...', ' ')) : intro(bridge, left);
+  opened.catch(() => {}); // load() waits for it too and reports the problem
   timer = setInterval(() => {
     if (left()) { clearInterval(timer); return; }
     if (busy) return;

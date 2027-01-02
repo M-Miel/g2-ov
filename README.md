@@ -4,7 +4,7 @@ See what leaves near you on Even G2 glasses: live buses of the closest stop and 
 
 - Open G2 OV on your glasses. Buses are on top, trains below, with delay and track or bay.
 - Times refresh every 30 seconds, your location every 2 minutes. Tap to refresh now, double tap to close.
-- `OUD` at the top right means the last refresh failed and the times are old. `gps 16:20` means your location is from 16:20.
+- The time of the last refresh is at the top right. `OUD` in front of it means the last refresh failed. `gps 16:20` beside the station means your location is from 16:20.
 - A `!` after a track means it has changed.
 
 "Closest" is a straight line. A stop or station with nothing to show in the next hour is skipped. Trams and metros count as buses.
@@ -15,7 +15,7 @@ Open G2 OV on your phone. "Nu in de buurt" lists the lines, stop and station nea
 
 ## Widget
 
-The Dashboard widget shows the same departures for the last place where you opened the app, because a widget cannot ask for your location. The title says when that was, for example "Bij je om 16:20".
+The Dashboard widget shows the same departures for the last place where you opened the app, because a widget cannot ask for your location. If that is more than 5 minutes ago, it says when, for example "gps 16:20".
 
 ## Trip planning
 
